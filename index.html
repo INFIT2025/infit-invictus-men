@@ -1,0 +1,2259 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inicia Tu Mejor Versión - INFIT Combo Hombres (México)</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FontAwesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+    
+    <!-- Firebase SDKs (Compat) -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+
+    <!-- Confetti Effect -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        infit: {
+                            black: '#050505',
+                            dark: '#0a0a0a',
+                            gold: '#FFD700',
+                            pink: '#FFD700',
+                            pinkdim: '#DAA520',
+                            white: '#ffffff',
+                            gray: '#a3a3a3',
+                            hidalgo: '#8B4513',
+                            universal: '#10b981',
+                            active: '#8B5CF6',
+                            cyan: '#06b6d4',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        heading: ['Oswald', 'sans-serif'],
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'glow': 'glow 2s ease-in-out infinite alternate',
+                        'bounce-in': 'bounceIn 0.5s ease-out',
+                        'shimmer': 'shimmer 2s linear infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        glow: {
+                            '0%': { boxShadow: '0 0 20px rgba(255, 215, 0, 0.2)' },
+                            '100%': { boxShadow: '0 0 40px rgba(255, 215, 0, 0.4)' },
+                        },
+                        bounceIn: {
+                            '0%': { transform: 'scale(0.9)', opacity: '0' },
+                            '50%': { transform: 'scale(1.02)' },
+                            '100%': { transform: 'scale(1)', opacity: '1' },
+                        },
+                        shimmer: {
+                            '0%': { backgroundPosition: '-200% 0' },
+                            '100%': { backgroundPosition: '200% 0' },
+                        },
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #050505;
+            background-image: radial-gradient(circle at 50% 0%, #111 0%, #050505 70%);
+            color: #f5f5f5;
+            overflow-x: hidden;
+        }
+        .glass-panel {
+            background: rgba(15, 15, 15, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+        .combo-card {
+            background: linear-gradient(180deg, rgba(255, 215, 0, 0.08) 0%, rgba(5, 5, 5, 1) 100%);
+            border: 2px solid #FFD700;
+            box-shadow: 0 0 40px rgba(255, 215, 0, 0.15);
+            transform: scale(1.02);
+            position: relative;
+            z-index: 10;
+        }
+        .combo-card::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #FFD700, #FFD700, #FFD700);
+            border-radius: 1rem;
+            z-index: -1;
+            opacity: 0.2;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+        .input-field {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid #333;
+            transition: all 0.3s ease;
+            color: white;
+        }
+        .input-field:focus {
+            border-color: #FFD700;
+            outline: none;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.2);
+        }
+        .input-field::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+        
+        /* Checkbox personalizado para días */
+        .day-checkbox:checked + div {
+            background-color: #FFD700;
+            color: white;
+            font-weight: bold;
+        }
+        
+        /* Panel de Edición */
+        #editor-panel {
+            transform: translateX(100%);
+            transition: transform 0.3s ease-in-out;
+        }
+        #editor-panel.open {
+            transform: translateX(0);
+        }
+
+        /* Estilo para Optgroups en Selects */
+        optgroup {
+            background-color: #1a1a1a;
+            color: #FFD700;
+            font-style: normal;
+            font-weight: bold;
+        }
+
+        /* Ocultar elementos admin por defecto */
+        .admin-only {
+            display: none;
+        }
+
+        /* Estilos para tarjetas de objetivo */
+        .goal-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .goal-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(255, 215, 0, 0.5);
+        }
+        .goal-radio:checked + .goal-card {
+            border-color: #FFD700;
+            background: rgba(255, 215, 0, 0.1);
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.2);
+        }
+        .goal-radio:checked + .goal-card .goal-icon {
+            transform: scale(1.1);
+            color: #FFD700;
+        }
+
+        /* NUEVO: Estilos para tarjetas de cocina */
+        .cuisine-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        .cuisine-card:hover {
+            transform: translateY(-3px);
+        }
+        .cuisine-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, transparent 0%, rgba(255,255,255,0.03) 100%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .cuisine-card:hover::before {
+            opacity: 1;
+        }
+        .cuisine-radio:checked + .cuisine-card {
+            border-width: 2px;
+        }
+        .cuisine-radio:checked + .cuisine-card.cuisine-hidalgo {
+            border-color: #8B4513;
+            background: rgba(139, 69, 19, 0.15);
+            box-shadow: 0 0 25px rgba(139, 69, 19, 0.3);
+        }
+        .cuisine-radio:checked + .cuisine-card.cuisine-universal {
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.15);
+            box-shadow: 0 0 25px rgba(16, 185, 129, 0.3);
+        }
+        .cuisine-radio:checked + .cuisine-card.cuisine-active {
+            border-color: #8B5CF6;
+            background: rgba(139, 92, 246, 0.15);
+            box-shadow: 0 0 25px rgba(139, 92, 246, 0.3);
+        }
+        .cuisine-radio:checked + .cuisine-card .cuisine-icon {
+            transform: scale(1.15) rotate(5deg);
+        }
+
+        /* Estilos para checkboxes de exclusión de alimentos */
+        .exclude-checkbox {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border: 2px solid #444;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.05);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+        .exclude-checkbox:checked {
+            background: linear-gradient(135deg, #FFD700 0%, #DAA520 100%);
+            border-color: #FFD700;
+        }
+        .exclude-checkbox:checked::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .exclude-item {
+            transition: all 0.2s ease;
+        }
+        .exclude-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .exclude-item:has(.exclude-checkbox:checked) {
+            background: rgba(255, 215, 0, 0.1);
+            border-color: rgba(255, 215, 0, 0.3);
+        }
+
+        /* Scrollbar personalizado */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 3px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(255, 215, 0, 0.5);
+            border-radius: 3px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 215, 0, 0.7);
+        }
+
+        /* Indicador de paso activo */
+        .step-indicator {
+            transition: all 0.3s ease;
+        }
+        .step-indicator.active {
+            background-color: #FFD700;
+            transform: scale(1.2);
+        }
+        .step-indicator.completed {
+            background-color: #22c55e;
+        }
+
+        /* Efecto shimmer en badges */
+        .shimmer-badge {
+            background: linear-gradient(90deg, #FFD700, #FFE55C, #FFD700);
+            background-size: 200% 100%;
+            animation: shimmer 2s linear infinite;
+            color: white;
+        }
+
+        /* Plan cards */
+        .plan-card {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .plan-card:hover {
+            transform: translateY(-8px);
+        }
+        .check-icon {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.2) 0%, rgba(255, 215, 0, 0.1) 100%);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+        }
+        .price-tag {
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+
+        /* Toggle L-Carnitina */
+        .lcarnitina-toggle {
+            position: relative;
+            width: 48px;
+            height: 24px;
+            background: #333;
+            border-radius: 24px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        .lcarnitina-toggle.active {
+            background: #06b6d4;
+        }
+        .lcarnitina-toggle::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s ease;
+        }
+        .lcarnitina-toggle.active::after {
+            transform: translateX(24px);
+        }
+        /* NUEVO: Estilos para Retos Compartidos */
+        .reto-option {
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.03);
+            border: 2px solid rgba(255, 255, 255, 0.08);
+            cursor: pointer;
+            position: relative;
+        }
+        .reto-option:hover {
+            border-color: rgba(255, 215, 0, 0.4);
+            background: rgba(255, 215, 0, 0.05);
+            transform: translateY(-2px);
+        }
+        .reto-option.active {
+            border-color: #FFD700;
+            background: rgba(255, 215, 0, 0.15);
+            box-shadow: 0 0 25px rgba(255, 215, 0, 0.3);
+        }
+        .reto-check {
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .reto-option.active .reto-check {
+            opacity: 1;
+        }
+        .discount-badge {
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.2) 0%, rgba(34, 197, 94, 0.1) 100%);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            color: #4ade80;
+        }
+        .reto-juntos-card {
+            transition: all 0.3s ease;
+        }
+        .reto-juntos-card:hover {
+            transform: translateY(-3px);
+            background: rgba(255, 215, 0, 0.1) !important;
+        }
+        /* NUEVO: Estilos para Orientación Presencial */
+        .orientacion-toggle {
+            position: relative;
+            width: 48px;
+            height: 24px;
+            background: #333;
+            border-radius: 24px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            flex-shrink: 0;
+        }
+        .orientacion-toggle.active {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+        .orientacion-toggle::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s ease;
+        }
+        .orientacion-toggle.active::after {
+            transform: translateX(24px);
+        }
+        .orientacion-section {
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans selection:bg-infit-pink selection:text-white">
+
+    <!-- Botón Flotante de Edición (SOLO ADMIN) -->
+    <button id="admin-trigger" onclick="toggleEditor()" class="admin-only fixed bottom-4 right-4 z-[90] bg-gray-800 text-gray-400 p-3 rounded-full shadow-lg hover:text-white hover:bg-gray-700 transition-all border border-infit-pink" title="Editar Contenido">
+        <i class="fas fa-cog text-xl"></i>
+    </button>
+
+    <!-- Panel de Edición Lateral (SOLO ADMIN) -->
+    <div id="editor-panel" class="admin-only fixed top-0 right-0 h-full w-80 bg-[#111] border-l border-gray-800 z-[100] shadow-2xl p-6 overflow-y-auto custom-scrollbar">
+        <div class="flex justify-between items-center mb-6">
+            <h3 class="text-infit-pink font-heading font-bold uppercase">Editor de Contenido</h3>
+            <button onclick="toggleEditor()" class="text-gray-400 hover:text-white"><i class="fas fa-times"></i></button>
+        </div>
+        
+        <div class="space-y-4 text-xs">
+            <div class="bg-amber-900/20 p-2 rounded border border-amber-500/30 mb-4">
+                <p class="text-amber-200">🔒 <strong>Modo Administrador Activo</strong><br>Este panel no es visible para los clientes.</p>
+            </div>
+
+            <div>
+                <label class="block text-gray-500 mb-1">Texto Promoción (Header)</label>
+                <input type="text" id="edit-promo" class="input-field w-full p-2 rounded" oninput="updateContent()">
+            </div>
+            
+            <div class="border-t border-gray-700 pt-4 mt-4">
+                <h4 class="text-white font-bold mb-2">Precios (MXN)</h4>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-gray-500">Nutrición</label>
+                        <input type="number" id="edit-price-nutri" class="input-field w-full p-2 rounded" oninput="updateContent()">
+                    </div>
+                    <div>
+                        <label class="block text-gray-500">Entreno</label>
+                        <input type="number" id="edit-price-train" class="input-field w-full p-2 rounded" oninput="updateContent()">
+                    </div>
+                    <div>
+                        <label class="block text-gray-500">Combo Oferta</label>
+                        <input type="number" id="edit-price-combo" class="input-field w-full p-2 rounded" oninput="updateContent()">
+                    </div>
+                    <div>
+                        <label class="block text-gray-500">Combo Original</label>
+                        <input type="number" id="edit-price-old" class="input-field w-full p-2 rounded" oninput="updateContent()">
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-t border-gray-700 pt-4 mt-4">
+                <h4 class="text-white font-bold mb-2">L-Carnitina (MXN)</h4>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-gray-500">Precio L-Carnitina</label>
+                        <input type="number" id="edit-price-lcarnitina" class="input-field w-full p-2 rounded" oninput="updateContent()">
+                    </div>
+                    <div>
+                        <label class="block text-gray-500">Frascos</label>
+                        <input type="number" id="edit-lcarnitina-frascos" class="input-field w-full p-2 rounded" oninput="updateContent()">
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-t border-gray-700 pt-4 mt-4">
+                <label class="block text-gray-500 mb-1">Nota del Combo (Debajo del botón)</label>
+                <textarea id="edit-combo-note" class="input-field w-full p-2 rounded h-20" oninput="updateContent()"></textarea>
+            </div>
+
+            <div class="bg-infit-pink/10 p-3 rounded mt-6 border border-infit-pink/20">
+                <p class="text-[10px] text-gray-300 mb-2">
+                    <i class="fas fa-info-circle text-infit-pink"></i> 
+                    Los cambios son solo visuales. Copia el código para guardarlos permanentemente.
+                </p>
+                <button onclick="copyConfig()" class="w-full bg-infit-pink text-white font-bold py-2 rounded text-[10px] uppercase hover:bg-infit-pinkdim transition-colors">
+                    Copiar Código de Configuración
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <nav class="fixed top-0 w-full z-50 glass-panel border-b border-white/5">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <i class="fas fa-bolt text-infit-pink text-xl animate-pulse-slow"></i>
+                <h1 class="text-2xl font-heading font-bold italic tracking-wider text-white">
+                    IN<span class="text-infit-gold">FIT</span> <span class="text-xs not-italic text-gray-500 ml-1">MX</span>
+                </h1>
+            </div>
+            <div class="flex items-center gap-3">
+                <div class="hidden md:flex items-center gap-2 text-[10px] text-gray-400 border border-gray-800 rounded-full px-3 py-1 bg-black/50">
+                    <span>🇲🇽</span>
+                    <span>Santa Ana Hueytlalpan, Hgo.</span>
+                </div>
+                <div id="affiliate-badge" class="hidden text-[10px] text-gray-500 uppercase border border-gray-800 rounded-full px-3 py-1 bg-black/50">
+                    Recomendado por: <span id="affiliate-name" class="text-infit-pink font-bold"></span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="pt-32 pb-12 px-4 text-center max-w-4xl mx-auto relative">
+        <div class="absolute top-20 left-1/2 transform -translate-x-1/2 w-64 h-64 bg-infit-pink opacity-5 blur-[100px] rounded-full pointer-events-none"></div>
+        
+        <!-- Badge local -->
+        <div class="inline-flex items-center gap-2 bg-infit-pink/10 border border-infit-pink/30 rounded-full px-4 py-2 mb-6">
+            <span class="text-xl">🇲🇽</span>
+            <span class="text-white text-xs font-bold">Santa Ana Hueytlalpan, Hidalgo</span>
+        </div>
+        
+        <h2 class="text-4xl md:text-6xl font-heading font-bold uppercase italic mb-4 animate-float">
+            Bienvenido al inicio de<br>
+            <span class="text-infit-pink text-glow">Tu Mejor Versión</span>
+        </h2>
+        
+        <p class="text-gray-400 text-sm md:text-base mb-6 max-w-2xl mx-auto">
+            Tu plan de nutrición y entrenamiento personalizado, creado especialmente para ti 
+            <span class="text-infit-pink font-bold">con el sazón y estilo de nuestra tierra.</span>
+        </p>
+        
+        <div class="inline-block bg-infit-pink/10 border border-infit-pink/20 rounded-lg px-6 py-2 mb-8 animate-pulse-slow">
+            <p class="text-infit-pink text-xs md:text-sm font-bold uppercase tracking-widest">
+                <i class="fas fa-handshake mr-2"></i> <span id="display-promo">Garantía Total: Paga hasta recibir tu plan</span>
+            </p>
+        </div>
+    </header>
+
+
+    <!-- SECCIÓN RETOS COMPARTIDOS -->
+    <section class="max-w-5xl mx-auto px-4 pb-12">
+        <div class="glass-panel rounded-3xl p-6 md:p-10 relative overflow-hidden">
+            <div class="absolute -top-20 -right-20 w-64 h-64 bg-infit-pink opacity-10 blur-[100px] rounded-full pointer-events-none"></div>
+            <div class="absolute -bottom-20 -left-20 w-64 h-64 bg-cyan-500 opacity-10 blur-[100px] rounded-full pointer-events-none"></div>
+
+            <div class="text-center mb-8 relative">
+                <div class="inline-flex items-center gap-2 bg-cyan-500/10 border border-cyan-500/30 rounded-full px-4 py-2 mb-4">
+                    <i class="fas fa-users text-cyan-400"></i>
+                    <span class="text-cyan-300 text-xs font-bold uppercase tracking-widest">Retos Compartidos</span>
+                </div>
+                <h2 class="text-3xl md:text-5xl font-heading font-bold uppercase italic mb-4 text-white">
+                    Comiencen el Cambio <span class="text-infit-pink">Juntos</span>
+                </h2>
+                <p class="text-gray-400 text-sm md:text-base max-w-2xl mx-auto mb-6">
+                    Invita a un amigo, hermano o compañero y comiencen el cambio juntos. Tener un compañero hace el proceso más fácil, divertido y constante.
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 max-w-3xl mx-auto mb-6">
+                    <div class="reto-juntos-card bg-infit-pink/5 border border-infit-pink/20 rounded-xl p-4 text-center">
+                        <i class="fas fa-heart text-infit-pink text-xl mb-2"></i>
+                        <p class="text-infit-pink font-bold text-sm uppercase tracking-wider">Juntos se motivan</p>
+                    </div>
+                    <div class="reto-juntos-card bg-infit-pink/5 border border-infit-pink/20 rounded-xl p-4 text-center">
+                        <i class="fas fa-shoe-prints text-infit-pink text-xl mb-2"></i>
+                        <p class="text-infit-pink font-bold text-sm uppercase tracking-wider">Juntos avanzan</p>
+                    </div>
+                    <div class="reto-juntos-card bg-infit-pink/5 border border-infit-pink/20 rounded-xl p-4 text-center">
+                        <i class="fas fa-star text-infit-pink text-xl mb-2"></i>
+                        <p class="text-infit-pink font-bold text-sm uppercase tracking-wider">Juntos construyen su mejor versión</p>
+                    </div>
+                </div>
+
+                <p class="text-gray-300 text-sm md:text-base max-w-2xl mx-auto">
+                    Además, contarán con una <strong class="text-white">herramienta digital</strong> para crear retos (premios y castigos) entre ustedes.
+                    <br>Porque cuando dos o más se comprometen, llegar a la meta es mucho más fácil.
+                </p>
+            </div>
+
+            <!-- Selector de participantes y descuentos -->
+            <div class="bg-gradient-to-br from-infit-pink/10 to-cyan-500/10 border border-white/10 rounded-2xl p-5 md:p-6">
+                <p class="text-center text-white font-bold text-sm uppercase mb-1">
+                    <i class="fas fa-tags text-infit-gold mr-1"></i> Entre más compañeros, más ahorro
+                </p>
+                <p class="text-center text-[10px] text-gray-500 mb-5">Selecciona cuántas van a participar y el descuento se aplica automáticamente</p>
+
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 max-w-3xl mx-auto" id="reto-selector">
+                    <button onclick="selectParticipantes(0)" class="reto-option active rounded-xl p-4 text-center" data-participants="0">
+                        <div class="absolute top-2 right-2 reto-check text-green-400"><i class="fas fa-check-circle"></i></div>
+                        <div class="text-3xl mb-2">👤</div>
+                        <p class="text-white font-bold text-xs uppercase">Yo solo</p>
+                        <p class="text-[10px] text-gray-500 mt-1">Sin descuento</p>
+                    </button>
+                    <button onclick="selectParticipantes(2)" class="reto-option rounded-xl p-4 text-center" data-participants="2">
+                        <div class="absolute top-2 right-2 reto-check text-green-400"><i class="fas fa-check-circle"></i></div>
+                        <div class="text-3xl mb-2">👯‍♂️</div>
+                        <p class="text-white font-bold text-xs uppercase">2 Integrantes</p>
+                        <p class="text-[11px] text-infit-gold font-bold mt-1">10% descuento</p>
+                    </button>
+                    <button onclick="selectParticipantes(3)" class="reto-option rounded-xl p-4 text-center" data-participants="3">
+                        <div class="absolute top-2 right-2 reto-check text-green-400"><i class="fas fa-check-circle"></i></div>
+                        <div class="text-3xl mb-2">👬</div>
+                        <p class="text-white font-bold text-xs uppercase">3 Integrantes</p>
+                        <p class="text-[11px] text-infit-gold font-bold mt-1">15% descuento</p>
+                    </button>
+                    <button onclick="selectParticipantes(4)" class="reto-option rounded-xl p-4 text-center" data-participants="4">
+                        <div class="absolute top-2 right-2 reto-check text-green-400"><i class="fas fa-check-circle"></i></div>
+                        <div class="text-3xl mb-2">👨‍👨‍👦‍👦</div>
+                        <p class="text-white font-bold text-xs uppercase">4 Integrantes</p>
+                        <p class="text-[11px] text-infit-gold font-bold mt-1">20% descuento</p>
+                    </button>
+                </div>
+
+                <!-- Nota: precio por integrante (aparece solo cuando se elige reto) -->
+                <div id="reto-price-info-note" class="hidden mt-4 max-w-2xl mx-auto">
+                    <div class="bg-infit-pink/10 border border-infit-pink/30 rounded-lg px-4 py-2.5 flex items-center justify-center gap-2 text-center">
+                        <i class="fas fa-info-circle text-infit-pink"></i>
+                        <p class="text-infit-pink text-xs font-bold">
+                            El precio mostrado en cada plan es <u>por integrante</u> del reto. Cada uno paga lo mismo y obtiene el descuento.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="mt-5 grid grid-cols-1 md:grid-cols-2 gap-3 max-w-3xl mx-auto">
+                    <div class="bg-cyan-900/10 border border-cyan-500/20 rounded-lg p-3 flex items-start gap-2">
+                        <i class="fas fa-mobile-screen text-cyan-400 mt-0.5"></i>
+                        <div>
+                            <p class="text-cyan-300 text-[11px] font-bold uppercase">Herramienta Digital Incluida</p>
+                            <p class="text-gray-400 text-[10px] mt-0.5">Recibirán por WhatsApp una liga para crear retos con premios y castigos divertidos entre ustedes.</p>
+                        </div>
+                    </div>
+                    <div class="bg-amber-900/10 border border-amber-500/20 rounded-lg p-3 flex items-start gap-2">
+                        <i class="fas fa-pill text-amber-400 mt-0.5"></i>
+                        <div>
+                            <p class="text-amber-300 text-[11px] font-bold uppercase">L-Carnitina sin descuento</p>
+                            <p class="text-gray-400 text-[10px] mt-0.5">El precio de la L-Carnitina se mantiene fijo. El descuento solo aplica a los planes.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing Plans Section -->
+    <main class="max-w-6xl mx-auto px-4 pb-12 grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 items-start">
+        
+        <!-- Plan Nutrición -->
+        <div class="plan-card glass-panel rounded-2xl p-6 relative group hover:bg-white/5 transition-all duration-300 order-2 md:order-1">
+            <div class="absolute -top-6 left-1/2 transform -translate-x-1/2 bg-infit-dark border border-white/10 p-3 rounded-full shadow-[0_0_15px_rgba(255,255,255,0.05)]">
+                <i class="fas fa-leaf text-2xl text-infit-pink"></i>
+            </div>
+            <h3 class="mt-8 text-xl font-heading font-bold text-center text-white uppercase italic">Nutrición</h3>
+            <div class="text-center my-4">
+                <div id="nutri-original-row" class="hidden mb-1">
+                    <span class="text-gray-600 line-through text-lg">$<span id="display-price-nutri-original">350</span></span>
+                </div>
+                <span class="text-3xl font-bold text-infit-gold price-tag">$<span id="display-price-nutri">350</span></span>
+                <span class="text-sm text-gray-500 uppercase">MXN / Mes</span>
+                <div id="nutri-discount-badge" class="hidden mt-2">
+                    <span class="discount-badge text-[10px] font-bold px-3 py-1 rounded-full uppercase">
+                        <i class="fas fa-tag mr-1"></i>Ahorras $<span id="nutri-savings">35</span> MXN
+                    </span>
+                </div>
+                <p id="nutri-per-person-note" class="hidden text-[10px] text-infit-pink mt-2 font-bold uppercase tracking-wider">
+                    💲 Precio por integrante
+                </p>
+            </div>
+
+<!-- Toggle L-Carnitina - Nutrición -->
+            <div class="bg-cyan-900/20 border border-cyan-500/30 rounded-lg p-3 mb-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2">
+                            <i class="fas fa-flask text-cyan-400 text-sm"></i>
+                            <span class="text-white text-xs font-bold">Agregar L-Carnitina</span>
+                        </div>
+                        <p class="text-[10px] text-cyan-300/70 mt-1 ml-5">1 frasco · $<span id="lcarnitina-price-nutri">300</span> MXN</p>
+                    </div>
+                    <div id="lcarnitina-toggle-nutri" class="lcarnitina-toggle" onclick="toggleLcarnitina('nutri')"></div>
+                </div>
+                <!-- Leyendas L-Carnitina -->
+                <div class="mt-2 pt-2 border-t border-cyan-500/10 space-y-1">
+                    <p class="text-[9px] text-cyan-200/60 leading-relaxed">
+                        <i class="fas fa-bolt text-cyan-400/60 mr-1"></i>Potencia la quema de grasa y mejora tu rendimiento
+                    </p>
+                    <p class="text-[9px] text-cyan-200/40 leading-relaxed">
+                        <i class="fas fa-info-circle mr-1"></i>Complemento para potenciar resultados. Solo se vende junto con un plan.
+                    </p>
+                    <p class="text-[9px] text-cyan-200/40 leading-relaxed">
+                        <i class="fas fa-truck mr-1"></i>Entrega sin costo en Santa Ana y alrededores (máx. 2 km). Fuera de cobertura: envío por cotizar.
+                    </p>
+                </div>
+                <div id="lcarnitina-note-nutri" class="hidden mt-2 pt-2 border-t border-cyan-500/20">
+                    <p class="text-[10px] text-cyan-300">
+                        <i class="fas fa-check-circle mr-1"></i>L-Carnitina agregada · 1 frasco · $<span class="lcarnitina-amount-nutri">300</span> MXN
+                    </p>
+                </div>
+            </div>
+
+            <!-- Botón Ver Video -->
+            <button onclick="playVideo('nutri')" class="w-full mb-4 py-2 bg-gray-800/50 hover:bg-infit-pink/10 rounded text-xs text-infit-pink border border-infit-pink/30 transition-all flex items-center justify-center gap-2">
+                <i class="fas fa-play-circle text-sm"></i> Ver Preview
+            </button>
+            <ul class="space-y-3 text-sm text-gray-400 mb-8">
+                <li class="flex items-start gap-2">
+                    <div class="check-icon p-1 rounded text-infit-pink mt-0.5"><i class="fas fa-check text-xs"></i></div>
+                    <span>Plan 100% personalizado</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <div class="check-icon p-1 rounded text-infit-pink mt-0.5"><i class="fas fa-check text-xs"></i></div>
+                    <span>Eliminación alimentos dañinos</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <div class="check-icon p-1 rounded text-infit-pink mt-0.5"><i class="fas fa-check text-xs"></i></div>
+                    <span>Recetas prácticas</span>
+                </li>
+            </ul>
+            <button onclick="selectPlan('Nutrición')" class="w-full py-3 rounded-lg border border-gray-600 hover:border-infit-pink hover:text-infit-pink transition-colors text-sm font-bold uppercase tracking-wider">
+                Elegir Nutrición
+            </button>
+        </div>
+
+        <!-- PLAN COMBO (DESTACADO) -->
+        <div class="combo-card rounded-2xl p-6 md:p-8 order-1 md:order-2">
+            <div class="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2 shimmer-badge font-bold px-5 py-1.5 rounded-full text-xs uppercase tracking-widest shadow-[0_0_20px_rgba(255,215,0,0.3)]">
+                ⭐ Más Vendido 🇲🇽
+            </div>
+            <div class="text-center mb-6 pt-4">
+                <i class="fas fa-fire text-4xl text-infit-pink mb-4 animate-pulse-slow"></i>
+                <h3 class="text-2xl font-heading font-bold text-white uppercase italic">Combo Total</h3>
+                <p class="text-[10px] text-infit-gold uppercase tracking-widest mt-1">La experiencia completa</p>
+            </div>
+            <div class="text-center my-6 border-y border-infit-pink/20 py-4">
+                <div class="flex justify-center items-center gap-2 flex-wrap">
+                    <span class="text-gray-500 line-through text-lg">$<span id="display-price-old">700</span></span>
+                    <span id="combo-original-row" class="hidden text-gray-500 line-through text-2xl">$<span id="display-price-combo-original">550</span></span>
+                    <span class="text-5xl font-bold text-white price-tag">$<span id="display-price-combo">550</span></span>
+                </div>
+                <span class="text-sm text-infit-gold font-bold">MXN / Mes</span>
+                <div id="combo-discount-badge" class="hidden mt-2">
+                    <span class="discount-badge text-[10px] font-bold px-3 py-1 rounded-full uppercase">
+                        <i class="fas fa-tag mr-1"></i>Ahorras $<span id="combo-savings">55</span> MXN con tu reto
+                    </span>
+                </div>
+                <p class="text-[10px] text-gray-500 mt-1" id="combo-savings-text">Ahorras $150 vs. planes separados</p>
+                <p id="combo-per-person-note" class="hidden text-[10px] text-infit-pink mt-1 font-bold uppercase tracking-wider">
+                    💲 Precio por integrante
+                </p>
+            </div>
+
+<!-- Toggle L-Carnitina - Combo Total -->
+            <div class="bg-cyan-900/20 border border-cyan-500/30 rounded-lg p-3 mb-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2">
+                            <i class="fas fa-flask text-cyan-400 text-sm"></i>
+                            <span class="text-white text-xs font-bold">Agregar L-Carnitina</span>
+                        </div>
+                        <p class="text-[10px] text-cyan-300/70 mt-1 ml-5">1 frasco · $<span id="lcarnitina-price-combo">300</span> MXN</p>
+                    </div>
+                    <div id="lcarnitina-toggle-combo" class="lcarnitina-toggle" onclick="toggleLcarnitina('combo')"></div>
+                </div>
+                <!-- Leyendas L-Carnitina -->
+                <div class="mt-2 pt-2 border-t border-cyan-500/10 space-y-1">
+                    <p class="text-[9px] text-cyan-200/60 leading-relaxed">
+                        <i class="fas fa-bolt text-cyan-400/60 mr-1"></i>Potencia la quema de grasa y mejora tu rendimiento
+                    </p>
+                    <p class="text-[9px] text-cyan-200/40 leading-relaxed">
+                        <i class="fas fa-info-circle mr-1"></i>Complemento para potenciar resultados. Solo se vende junto con un plan.
+                    </p>
+                    <p class="text-[9px] text-cyan-200/40 leading-relaxed">
+                        <i class="fas fa-truck mr-1"></i>Entrega sin costo en Santa Ana y alrededores (máx. 2 km). Fuera de cobertura: envío por cotizar.
+                    </p>
+                </div>
+                <div id="lcarnitina-note-combo" class="hidden mt-2 pt-2 border-t border-cyan-500/20">
+                    <p class="text-[10px] text-cyan-300">
+                        <i class="fas fa-check-circle mr-1"></i>L-Carnitina agregada · 1 frasco · $<span class="lcarnitina-amount-combo">300</span> MXN
+                    </p>
+                </div>
+            </div>
+
+
+            <!-- Toggle Orientación Presencial - Combo Total -->
+            <div class="orientacion-section bg-amber-900/20 border border-amber-500/30 rounded-lg p-3 mb-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2">
+                            <i class="fas fa-dumbbell text-amber-400 text-sm"></i>
+                            <span class="text-white text-xs font-bold">Orientación Presencial Gym</span>
+                        </div>
+                        <p class="text-[10px] text-amber-300/70 mt-1 ml-5">1ª semana · $<span id="orientacion-price-combo">200</span> MXN total (se divide en reto)</p>
+                    </div>
+                    <div id="orientacion-toggle-combo" class="orientacion-toggle" onclick="toggleOrientacion('combo')"></div>
+                </div>
+                <!-- Leyendas Orientación -->
+                <div class="mt-2 pt-2 border-t border-amber-500/10 space-y-1">
+                    <p class="text-[9px] text-amber-200/70 leading-relaxed">
+                        <i class="fas fa-person-walking text-amber-400/60 mr-1"></i>Recibirás <strong>orientación presencial</strong> en el gym de Santa Ana para que inicies con confianza.
+                    </p>
+                    <p class="text-[9px] text-amber-200/60 leading-relaxed">
+                        <i class="fas fa-list-check text-amber-400/60 mr-1"></i>Te enseñaré tu <strong>rutina paso a paso</strong>, resolveremos todas tus dudas y aprenderás a usar correctamente los equipos y aplicaciones.
+                    </p>
+                    <p class="text-[9px] text-amber-200/40 leading-relaxed">
+                        <i class="fas fa-clock mr-1"></i>Válido solo durante la <strong>primera semana</strong>.
+                    </p>
+                    <p class="text-[9px] text-red-300/60 leading-relaxed">
+                        <i class="fas fa-exclamation-circle mr-1"></i><strong>No incluye</strong> la mensualidad del gym.
+                    </p>
+                </div>
+                <div id="orientacion-note-combo" class="hidden mt-2 pt-2 border-t border-amber-500/20">
+                    <p class="text-[10px] text-amber-300">
+                        <i class="fas fa-check-circle mr-1"></i>Orientación agregada · 1ª semana · $<span class="orientacion-amount-combo">200</span> MXN total <span class="orientacion-perperson-combo text-amber-200/70"></span>
+                    </p>
+                </div>
+            </div>
+
+            <ul class="space-y-4 text-sm text-gray-300 mb-8">
+                <li class="flex flex-col gap-1">
+                    <div class="flex items-start gap-3">
+                        <div class="bg-infit-pink/20 p-1 rounded text-infit-pink"><i class="fas fa-dumbbell"></i></div>
+                        <span class="font-bold text-white">Entrenamiento Digital</span>
+                    </div>
+                    <button onclick="playVideo('entreno')" class="ml-9 text-[10px] text-infit-pink/70 hover:text-infit-pink underline text-left w-fit"><i class="fas fa-play text-[8px] mr-1"></i>Ver preview entrenamiento</button>
+                </li>
+                <li class="flex flex-col gap-1">
+                    <div class="flex items-start gap-3">
+                        <div class="bg-infit-pink/20 p-1 rounded text-infit-pink"><i class="fas fa-utensils"></i></div>
+                        <span class="font-bold text-white">Plan Nutricional Completo</span>
+                    </div>
+                    <button onclick="playVideo('nutri')" class="ml-9 text-[10px] text-infit-pink/70 hover:text-infit-pink underline text-left w-fit"><i class="fas fa-play text-[8px] mr-1"></i>Ver preview nutrición</button>
+                </li>
+                <li class="flex items-start gap-3">
+                    <div class="bg-infit-pink/20 p-1 rounded text-infit-pink"><i class="fas fa-calendar-check"></i></div>
+                    <span>Calendario del Poder + Eliminación alimentos dañinos</span>
+                </li>
+            </ul>
+            <button onclick="selectPlan('Combo Total')" class="w-full bg-gradient-to-r from-infit-pink to-infit-pinkdim hover:from-amber-400 hover:to-infit-pink text-white font-bold py-4 rounded-lg uppercase tracking-widest transition-all transform hover:scale-105 shadow-[0_0_20px_rgba(255,215,0,0.3)]">
+                QUIERO MI MEJOR VERSIÓN
+            </button>
+            <p class="text-[10px] text-center text-gray-400 mt-4 italic" id="display-combo-note">
+                *La opción que genera mejores resultados estadísticamente.*
+            </p>
+        </div>
+
+        <!-- Plan Entrenamiento -->
+        <div class="plan-card glass-panel rounded-2xl p-6 relative group hover:bg-white/5 transition-all duration-300 order-3">
+            <div class="absolute -top-6 left-1/2 transform -translate-x-1/2 bg-infit-dark border border-white/10 p-3 rounded-full shadow-[0_0_15px_rgba(255,255,255,0.05)]">
+                <i class="fas fa-dumbbell text-2xl text-infit-pink"></i>
+            </div>
+            <h3 class="mt-8 text-xl font-heading font-bold text-center text-white uppercase italic">Entrenamiento</h3>
+            <div class="text-center my-4">
+                <div id="train-original-row" class="hidden mb-1">
+                    <span class="text-gray-600 line-through text-lg">$<span id="display-price-train-original">400</span></span>
+                </div>
+                <span class="text-3xl font-bold text-infit-gold price-tag">$<span id="display-price-train">400</span></span>
+                <span class="text-sm text-gray-500 uppercase">MXN / Mes</span>
+                <div id="train-discount-badge" class="hidden mt-2">
+                    <span class="discount-badge text-[10px] font-bold px-3 py-1 rounded-full uppercase">
+                        <i class="fas fa-tag mr-1"></i>Ahorras $<span id="train-savings">40</span> MXN
+                    </span>
+                </div>
+                <p id="train-per-person-note" class="hidden text-[10px] text-infit-pink mt-2 font-bold uppercase tracking-wider">
+                    💲 Precio por integrante
+                </p>
+            </div>
+
+<!-- Toggle L-Carnitina - Entrenamiento -->
+            <div class="bg-cyan-900/20 border border-cyan-500/30 rounded-lg p-3 mb-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2">
+                            <i class="fas fa-flask text-cyan-400 text-sm"></i>
+                            <span class="text-white text-xs font-bold">Agregar L-Carnitina</span>
+                        </div>
+                        <p class="text-[10px] text-cyan-300/70 mt-1 ml-5">1 frasco · $<span id="lcarnitina-price-train">300</span> MXN</p>
+                    </div>
+                    <div id="lcarnitina-toggle-train" class="lcarnitina-toggle" onclick="toggleLcarnitina('train')"></div>
+                </div>
+                <!-- Leyendas L-Carnitina -->
+                <div class="mt-2 pt-2 border-t border-cyan-500/10 space-y-1">
+                    <p class="text-[9px] text-cyan-200/60 leading-relaxed">
+                        <i class="fas fa-bolt text-cyan-400/60 mr-1"></i>Potencia la quema de grasa y mejora tu rendimiento
+                    </p>
+                    <p class="text-[9px] text-cyan-200/40 leading-relaxed">
+                        <i class="fas fa-info-circle mr-1"></i>Complemento para potenciar resultados. Solo se vende junto con un plan.
+                    </p>
+                    <p class="text-[9px] text-cyan-200/40 leading-relaxed">
+                        <i class="fas fa-truck mr-1"></i>Entrega sin costo en Santa Ana y alrededores (máx. 2 km). Fuera de cobertura: envío por cotizar.
+                    </p>
+                </div>
+                <div id="lcarnitina-note-train" class="hidden mt-2 pt-2 border-t border-cyan-500/20">
+                    <p class="text-[10px] text-cyan-300">
+                        <i class="fas fa-check-circle mr-1"></i>L-Carnitina agregada · 1 frasco · $<span class="lcarnitina-amount-train">300</span> MXN
+                    </p>
+                </div>
+            </div>
+
+
+            <!-- Toggle Orientación Presencial - Entrenamiento -->
+            <div class="orientacion-section bg-amber-900/20 border border-amber-500/30 rounded-lg p-3 mb-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2">
+                            <i class="fas fa-dumbbell text-amber-400 text-sm"></i>
+                            <span class="text-white text-xs font-bold">Orientación Presencial Gym</span>
+                        </div>
+                        <p class="text-[10px] text-amber-300/70 mt-1 ml-5">1ª semana · $<span id="orientacion-price-train">200</span> MXN total (se divide en reto)</p>
+                    </div>
+                    <div id="orientacion-toggle-train" class="orientacion-toggle" onclick="toggleOrientacion('train')"></div>
+                </div>
+                <!-- Leyendas Orientación -->
+                <div class="mt-2 pt-2 border-t border-amber-500/10 space-y-1">
+                    <p class="text-[9px] text-amber-200/70 leading-relaxed">
+                        <i class="fas fa-person-walking text-amber-400/60 mr-1"></i>Recibirás <strong>orientación presencial</strong> en el gym de Santa Ana para que inicies con confianza.
+                    </p>
+                    <p class="text-[9px] text-amber-200/60 leading-relaxed">
+                        <i class="fas fa-list-check text-amber-400/60 mr-1"></i>Te enseñaré tu <strong>rutina paso a paso</strong>, resolveremos todas tus dudas y aprenderás a usar correctamente los equipos y aplicaciones.
+                    </p>
+                    <p class="text-[9px] text-amber-200/40 leading-relaxed">
+                        <i class="fas fa-clock mr-1"></i>Válido solo durante la <strong>primera semana</strong>.
+                    </p>
+                    <p class="text-[9px] text-red-300/60 leading-relaxed">
+                        <i class="fas fa-exclamation-circle mr-1"></i><strong>No incluye</strong> la mensualidad del gym.
+                    </p>
+                </div>
+                <div id="orientacion-note-train" class="hidden mt-2 pt-2 border-t border-amber-500/20">
+                    <p class="text-[10px] text-amber-300">
+                        <i class="fas fa-check-circle mr-1"></i>Orientación agregada · 1ª semana · $<span class="orientacion-amount-train">200</span> MXN total <span class="orientacion-perperson-train text-amber-200/70"></span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Botón Ver Video -->
+            <button onclick="playVideo('entreno')" class="w-full mb-4 py-2 bg-gray-800/50 hover:bg-infit-pink/10 rounded text-xs text-infit-pink border border-infit-pink/30 transition-all flex items-center justify-center gap-2">
+                <i class="fas fa-play-circle text-sm"></i> Ver Preview
+            </button>
+            <ul class="space-y-3 text-sm text-gray-400 mb-8">
+                <li class="flex items-start gap-2">
+                    <div class="check-icon p-1 rounded text-infit-pink mt-0.5"><i class="fas fa-check text-xs"></i></div>
+                    <span>Rutinas Gym o Casa</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <div class="check-icon p-1 rounded text-infit-pink mt-0.5"><i class="fas fa-check text-xs"></i></div>
+                    <span>Videos demostrativos</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <div class="check-icon p-1 rounded text-infit-pink mt-0.5"><i class="fas fa-check text-xs"></i></div>
+                    <span>Calendario de Poder</span>
+                </li>
+            </ul>
+            <button onclick="selectPlan('Entrenamiento')" class="w-full py-3 rounded-lg border border-gray-600 hover:border-infit-pink hover:text-infit-pink transition-colors text-sm font-bold uppercase tracking-wider">
+                Elegir Entrenamiento
+            </button>
+        </div>
+
+    </main>
+
+    <!-- Beneficios Destacados -->
+    <section class="max-w-4xl mx-auto px-4 pb-12">
+        <div class="glass-panel rounded-2xl p-6 md:p-8">
+            <h3 class="text-xl font-heading font-bold text-center text-white uppercase italic mb-6">
+                <i class="fas fa-star text-infit-gold mr-2"></i> ¿Por qué elegir INFIT?
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="text-center group">
+                    <div class="bg-infit-pink/10 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-3 group-hover:scale-110 group-hover:bg-infit-pink/20 transition-all">
+                        <i class="fas fa-map-marker-alt text-2xl text-infit-pink"></i>
+                    </div>
+                    <h4 class="font-bold text-white mb-1">De Nuestra Tierra</h4>
+                    <p class="text-xs text-gray-500">Hecho en Santa Ana Hueytlalpan con el sazón que nos caracteriza</p>
+                </div>
+                <div class="text-center group">
+                    <div class="bg-infit-pink/10 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-3 group-hover:scale-110 group-hover:bg-infit-pink/20 transition-all">
+                        <i class="fas fa-shopping-cart text-2xl text-infit-pink"></i>
+                    </div>
+                    <h4 class="font-bold text-white mb-1">Ingredientes Accesibles</h4>
+                    <p class="text-xs text-gray-500">Recetas con productos del súper local o mercado de Tulancingo</p>
+                </div>
+                <div class="text-center group">
+                    <div class="bg-infit-pink/10 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-3 group-hover:scale-110 group-hover:bg-infit-pink/20 transition-all">
+                        <i class="fas fa-wallet text-2xl text-infit-pink"></i>
+                    </div>
+                    <h4 class="font-bold text-white mb-1">Pago Fácil</h4>
+                    <p class="text-xs text-gray-500">Efectivo, transferencia o OXXO... ¡Como te sea más fácil!</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección de Comunidad -->
+    <section class="max-w-4xl mx-auto px-4 pb-12">
+        <div class="bg-gradient-to-r from-infit-pink/10 to-white/5 border border-infit-pink/20 rounded-2xl p-6 md:p-8">
+            <div class="flex flex-col md:flex-row items-center gap-6">
+                <div class="flex-shrink-0">
+                    <div class="w-24 h-24 rounded-full bg-infit-pink/20 flex items-center justify-center">
+                        <span class="text-5xl">🇲🇽</span>
+                    </div>
+                </div>
+                <div class="text-center md:text-left">
+                    <h3 class="text-lg font-heading font-bold text-white uppercase italic mb-2">
+                        Hecho en Santa Ana Hueytlalpan
+                    </h3>
+                    <p class="text-gray-400 text-sm">
+                        Desde nuestro pueblo hasta tu hogar. Planes de nutrición y entrenamiento 
+                        diseñados con el sazón y estilo que nos caracteriza, con ingredientes que 
+                        encuentras en el mercado local o la tienda de la esquina. 
+                        <span class="text-infit-pink font-bold">¡Porque tu bienestar empieza en casa!</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer Notes (Bloques Separados) -->
+    <div class="max-w-4xl mx-auto px-6 pb-12">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            
+            <!-- Bloque 1: Garantía -->
+            <div class="bg-gray-900/50 border border-infit-pink/30 p-4 rounded-xl flex flex-col items-center justify-center text-center gap-2 hover:border-infit-pink/50 transition-colors">
+                <i class="fas fa-shield-alt text-infit-pink text-2xl animate-pulse"></i>
+                <p class="text-xs text-gray-400">
+                    <strong class="text-white uppercase">Confianza INFIT:</strong><br>
+                    Solicita tu plan hoy, y realiza tu pago únicamente cuando hayas recibido tu material completo. Sin riesgos.
+                </p>
+            </div>
+
+            <!-- Bloque 2: Pago Local -->
+            <div class="bg-gray-900/80 border border-infit-pink/50 p-4 rounded-xl flex flex-col items-center justify-center text-center gap-2 relative overflow-hidden hover:border-infit-pink transition-colors">
+                <i class="fas fa-wallet text-infit-pink text-2xl"></i>
+                <p class="text-xs text-gray-400">
+                    <strong class="text-infit-pink uppercase">💳 Pago Fácil</strong><br>
+                    Efectivo, transferencia, OXXO... ¡Como te sea más cómodo!
+                </p>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Bloque USA -->
+    <div class="max-w-4xl mx-auto px-6 pb-12">
+        <div class="bg-gray-900/80 border border-gray-700 p-4 rounded-xl flex flex-col items-center justify-center text-center gap-2 relative overflow-hidden hover:border-gray-600 transition-colors">
+            <div class="absolute top-0 right-0 text-6xl text-white opacity-[0.05] pointer-events-none grayscale"><i class="fas fa-flag-usa"></i></div>
+            
+            <i class="fas fa-globe-americas text-white text-2xl"></i>
+            <p class="text-xs text-gray-400">
+                <strong class="text-white uppercase">🇺🇸 Paisanos en EE.UU.</strong><br>
+                El precio se ajusta por soporte tecnológico, envíos y comisiones de transferencia internacional.
+            </p>
+        </div>
+    </div>
+
+    <!-- Modal Formulario (Pedido) -->
+    <div id="order-modal" class="fixed inset-0 z-[100] hidden overflow-y-auto">
+        <!-- Backdrop -->
+        <div class="fixed inset-0 bg-black/90 backdrop-blur-sm transition-opacity" onclick="closeModal()"></div>
+        
+        <!-- Modal Content -->
+        <div class="relative min-h-screen md:min-h-0 flex items-end md:items-center justify-center p-0 md:p-4">
+            <div class="w-full md:w-[520px] bg-[#0a0a0a] border border-infit-pink/20 rounded-t-3xl md:rounded-2xl p-6 md:p-8 transition-transform duration-300 transform translate-y-full md:translate-y-0" id="modal-panel">
+                
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-heading font-bold text-white uppercase italic">Configura tu Plan</h3>
+                    <button onclick="closeModal()" class="text-gray-500 hover:text-white"><i class="fas fa-times text-xl"></i></button>
+                </div>
+
+                <!-- Indicador de progreso -->
+                <div class="flex justify-center gap-2 mb-6">
+                    <div id="step-1" class="step-indicator w-2 h-2 rounded-full bg-infit-pink active"></div>
+                    <div id="step-2" class="step-indicator w-2 h-2 rounded-full bg-gray-600"></div>
+                    <div id="step-3" class="step-indicator w-2 h-2 rounded-full bg-gray-600"></div>
+                    <div id="step-4" class="step-indicator w-2 h-2 rounded-full bg-gray-600"></div>
+                    <div id="step-5" class="step-indicator w-2 h-2 rounded-full bg-gray-600"></div>
+                </div>
+
+                <!-- Resumen Selección -->
+                <div class="bg-infit-pink/10 p-3 rounded border border-infit-pink/20 mb-4 flex justify-between items-center">
+                    <div>
+                        <p class="text-[10px] text-infit-pink uppercase font-bold">Plan Seleccionado</p>
+                        <p id="modal-plan-name" class="text-white font-bold text-lg leading-none">Combo Total</p>
+                    </div>
+                    <div class="text-right">
+                        <p id="modal-plan-price" class="text-infit-gold font-bold text-xl">$550</p>
+                        <p class="text-[9px] text-gray-500 uppercase">Mensual</p>
+                    </div>
+                </div>
+
+                <!-- Resumen Reto Compartido en Modal -->
+                <div id="modal-reto-summary" class="hidden bg-amber-900/15 border border-amber-500/20 p-3 rounded-lg mb-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <i class="fas fa-users text-infit-pink"></i>
+                            <div>
+                                <p class="text-[10px] text-infit-pink uppercase font-bold">👯‍♂️ Reto Compartido</p>
+                                <p id="modal-reto-desc" class="text-white text-xs font-bold">2 integrantes - 10% descuento</p>
+                                <p class="text-[9px] text-infit-pink/80 mt-0.5">💲 Precio por integrante</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p id="modal-reto-savings" class="text-green-400 font-bold text-sm">-$80</p>
+                            <p class="text-[9px] text-gray-500">Ahorro c/u</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Resumen L-Carnitina en Modal -->
+                <div id="modal-lcarnitina-summary" class="hidden bg-cyan-900/20 p-3 rounded border border-cyan-500/30 mb-4 flex justify-between items-center">
+                    <div>
+                        <p class="text-[10px] text-cyan-400 uppercase font-bold">
+                            <i class="fas fa-flask mr-1"></i>L-Carnitina
+                        </p>
+                        <p class="text-white font-bold text-sm">1 frasco</p>
+                    </div>
+                    <div class="text-right">
+                        <p id="modal-lcarnitina-price" class="text-cyan-400 font-bold text-lg">$300</p>
+                        <p class="text-[9px] text-gray-500 uppercase">Agregado</p>
+                    </div>
+                </div>
+
+                <!-- Resumen Orientación Presencial en Modal -->
+                <div id="modal-orientacion-summary" class="hidden bg-amber-900/20 p-3 rounded border border-amber-500/30 mb-4 flex justify-between items-center">
+                    <div>
+                        <p class="text-[10px] text-amber-400 uppercase font-bold">
+                            <i class="fas fa-dumbbell mr-1"></i>Orientación Presencial
+                        </p>
+                        <p id="modal-orientacion-desc" class="text-white font-bold text-sm">1ª semana · Gym Santa Ana</p>
+                        <p class="text-[9px] text-red-300/70">No incluye mensualidad del gym</p>
+                    </div>
+                    <div class="text-right">
+                        <p id="modal-orientacion-price" class="text-amber-400 font-bold text-lg">$200</p>
+                        <p id="modal-orientacion-label" class="text-[9px] text-gray-500 uppercase">Cargo fijo</p>
+                    </div>
+                </div>
+
+                <!-- Total con L-Carnitina -->
+                <div id="modal-total-section" class="hidden bg-gradient-to-r from-infit-pink/10 to-cyan-900/10 p-3 rounded border border-infit-pink/30 mb-6 flex justify-between items-center">
+                    <div>
+                        <p class="text-[10px] text-white uppercase font-bold">Total a Pagar</p>
+                        <p id="modal-total-note" class="text-[9px] text-gray-500">Plan + L-Carnitina</p>
+                        <p id="modal-total-per-person" class="text-[10px] text-infit-pink font-bold uppercase tracking-wider mt-1">💲 Precio por integrante</p>
+                    </div>
+                    <div class="text-right">
+                        <p id="modal-total-price" class="text-white font-bold text-2xl">$850</p>
+                        <p class="text-[9px] text-gray-500 uppercase mt-0.5">MXN · c/u</p>
+                    </div>
+                </div>
+
+                <form id="client-form" onsubmit="handleOrder(event)" class="space-y-4 max-h-[70vh] overflow-y-auto pr-2 custom-scrollbar">
+                    <!-- Datos Básicos -->
+                    <div class="grid grid-cols-1 gap-4">
+                        <div>
+                            <label class="block text-xs text-gray-500 uppercase font-bold mb-1">
+                                <i class="fas fa-user text-infit-pink mr-1"></i>Nombre Completo
+                            </label>
+                            <input type="text" id="client-name" required class="input-field w-full rounded p-3" placeholder="Ej. Ana García">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-500 uppercase font-bold mb-1">
+                                <i class="fas fa-city text-infit-pink mr-1"></i>Ciudad/Colonia
+                            </label>
+                            <input type="text" id="client-city" required class="input-field w-full rounded p-3" placeholder="Ej. Santa Ana, Tulancingo">
+                        </div>
+                    </div>
+
+                    <!-- Campo de Objetivo -->
+                    <div id="fields-goal" class="space-y-4 border-t border-gray-800 pt-4 animate-bounce-in">
+                        <p class="text-infit-pink text-xs font-bold uppercase">
+                            <i class="fas fa-bullseye mr-1"></i>¿Cuál es tu objetivo?
+                        </p>
+                        <div class="grid grid-cols-1 gap-3">
+                            <label class="cursor-pointer block">
+                                <input type="radio" name="goal" value="Bajar de grasa" class="goal-radio hidden">
+                                <div class="goal-card input-field p-3 rounded-lg flex items-center gap-3">
+                                    <div class="goal-icon bg-red-500/20 p-2 rounded-lg text-red-400 transition-transform">
+                                        <i class="fas fa-fire-flame-curved text-lg"></i>
+                                    </div>
+                                    <div>
+                                        <p class="text-white font-bold text-sm">🔥 Bajar de grasa</p>
+                                        <p class="text-gray-500 text-[10px]">Quema grasa y define tu figura</p>
+                                    </div>
+                                </div>
+                            </label>
+                            <label class="cursor-pointer block">
+                                <input type="radio" name="goal" value="Subir" class="goal-radio hidden">
+                                <div class="goal-card input-field p-3 rounded-lg flex items-center gap-3">
+                                    <div class="goal-icon bg-orange-500/20 p-2 rounded-lg text-orange-400 transition-transform">
+                                        <i class="fas fa-arrow-trend-up text-lg"></i>
+                                    </div>
+                                    <div>
+                                        <p class="text-white font-bold text-sm">📈 Subir</p>
+                                        <p class="text-gray-500 text-[10px]">Gana masa muscular de forma saludable</p>
+                                    </div>
+                                </div>
+                            </label>
+                            <label class="cursor-pointer block">
+                                <input type="radio" name="goal" value="Mantenimiento" class="goal-radio hidden">
+                                <div class="goal-card input-field p-3 rounded-lg flex items-center gap-3">
+                                    <div class="goal-icon bg-green-500/20 p-2 rounded-lg text-green-400 transition-transform">
+                                        <i class="fas fa-chart-line text-lg"></i>
+                                    </div>
+                                    <div>
+                                        <p class="text-white font-bold text-sm">📊 Mantenimiento</p>
+                                        <p class="text-gray-500 text-[10px]">Mantén tu peso y mejora</p>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Campo de ¿Quién te recomendó? (PARA TODOS LOS PLANES) -->
+                    <div id="fields-referrer" class="space-y-4 border-t border-gray-800 pt-4 animate-bounce-in">
+                        <p class="text-infit-pink text-xs font-bold uppercase">
+                            <i class="fas fa-heart text-yellow-400 mr-1"></i>¿Quién te recomendó? (Opcional)
+                        </p>
+                        <input 
+                            type="text" 
+                            id="client-referrer" 
+                            class="input-field w-full rounded p-3" 
+                            placeholder="Ej. María García, mi comadre Ana..."
+                        >
+                        <div class="bg-yellow-500/10 border border-yellow-500/20 rounded-lg p-3">
+                            <p class="text-[10px] text-gray-300 leading-relaxed">
+                                <i class="fas fa-hands-helping text-yellow-400 mr-1"></i>
+                                <strong class="text-yellow-300">¡Apoya a quien te recomendó!</strong><br>
+                                Si alguien te recomendó INFIT, mencionarlo ayuda a esa persona a construir también su mejor versión. 🙌
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Campo de Preferencia de Cocina (SOLO NUTRICIÓN Y COMBO) -->
+                    <div id="fields-cuisine" class="space-y-4 border-t border-gray-800 pt-4 animate-bounce-in">
+                        <p class="text-infit-pink text-xs font-bold uppercase">
+                            <i class="fas fa-utensils mr-1"></i>Preferencia de Cocina
+                        </p>
+                        <div class="grid grid-cols-1 gap-3">
+                            <!-- Opción: Plan Activo / Deportista (disponible para Nutrición y Combo) -->
+                            <label id="cuisine-active-option" class="cursor-pointer block">
+                                <input type="radio" name="cuisine" value="Plan Activo / Deportista" class="cuisine-radio hidden">
+                                <div class="cuisine-card cuisine-active input-field p-4 rounded-lg flex items-center gap-3 border-2 border-violet-700/30">
+                                    <div class="cuisine-icon bg-violet-700/20 p-3 rounded-lg text-violet-400 transition-transform">
+                                        <i class="fas fa-running text-xl"></i>
+                                    </div>
+                                    <div class="flex-1">
+                                        <p class="text-white font-bold text-sm">🏃 Plan Activo / Deportista</p>
+                                        <p class="text-gray-500 text-[10px]">Mayor aporte de proteínas de origen natural para rendimiento óptimo</p>
+                                    </div>
+                                    <div class="text-[10px] text-violet-400 font-bold uppercase">Pro</div>
+                                </div>
+                            </label>
+                            
+                            <!-- Opción: Sazón Tradicional Hidalguense (solo para Nutrición) -->
+                            <label id="cuisine-hidalgo-option" class="cursor-pointer block">
+                                <input type="radio" name="cuisine" value="Sazón tradicional hidalguense" class="cuisine-radio hidden">
+                                <div class="cuisine-card cuisine-hidalgo input-field p-4 rounded-lg flex items-center gap-3 border-2 border-amber-700/30">
+                                    <div class="cuisine-icon bg-amber-700/20 p-3 rounded-lg text-amber-500 transition-transform">
+                                        <i class="fas fa-pepper-hot text-xl"></i>
+                                    </div>
+                                    <div class="flex-1">
+                                        <p class="text-white font-bold text-sm">🌶️ Sazón Tradicional Hidalguense</p>
+                                        <p class="text-gray-500 text-[10px]">Ingredientes del mercado local (Santa Ana Hueytlalpan)</p>
+                                    </div>
+                                    <div class="text-[10px] text-amber-500 font-bold uppercase">Local</div>
+                                </div>
+                            </label>
+                            
+                            <!-- Opción: Comidas Mexicanas Universales (solo para Nutrición) -->
+                            <label id="cuisine-universal-option" class="cursor-pointer block">
+                                <input type="radio" name="cuisine" value="Comidas mexicanas universales" class="cuisine-radio hidden">
+                                <div class="cuisine-card cuisine-universal input-field p-4 rounded-lg flex items-center gap-3 border-2 border-emerald-700/30">
+                                    <div class="cuisine-icon bg-emerald-700/20 p-3 rounded-lg text-emerald-400 transition-transform">
+                                        <i class="fas fa-store text-xl"></i>
+                                    </div>
+                                    <div class="flex-1">
+                                        <p class="text-white font-bold text-sm">🛒 Comidas Mexicanas Universales</p>
+                                        <p class="text-gray-500 text-[10px]">Disponibles en cualquier súper (México general)</p>
+                                    </div>
+                                    <div class="text-[10px] text-emerald-400 font-bold uppercase">Nacional</div>
+                                </div>
+                            </label>
+                        </div>
+                        <p class="text-[10px] text-gray-600 flex items-center gap-1">
+                            <i class="fas fa-info-circle"></i>
+                            Esto nos ayuda a personalizar tus recetas con ingredientes accesibles para ti.
+                        </p>
+                    </div>
+
+                    <!-- Campo de Alimentos a Excluir (SOLO NUTRICIÓN Y COMBO) -->
+                    <div id="fields-exclude" class="space-y-4 border-t border-gray-800 pt-4 animate-bounce-in">
+                        <p class="text-infit-pink text-xs font-bold uppercase">
+                            <i class="fas fa-ban text-red-400 mr-1"></i>Alimentos a Excluir
+                        </p>
+                        <p class="text-gray-500 text-[10px] mb-3">
+                            ¿Hay algún alimento que no te guste o te haga daño? Marca las opciones que aplican:
+                        </p>
+                        
+                        <div class="grid grid-cols-2 gap-2">
+                            <label class="exclude-item flex items-center gap-2 p-2 rounded border border-gray-700 cursor-pointer">
+                                <input type="checkbox" name="exclude" value="Lácteos" class="exclude-checkbox">
+                                <span class="text-xs text-gray-300">🥛 Lácteos</span>
+                            </label>
+                            <label class="exclude-item flex items-center gap-2 p-2 rounded border border-gray-700 cursor-pointer">
+                                <input type="checkbox" name="exclude" value="Gluten" class="exclude-checkbox">
+                                <span class="text-xs text-gray-300">🌾 Gluten</span>
+                            </label>
+                            <label class="exclude-item flex items-center gap-2 p-2 rounded border border-gray-700 cursor-pointer">
+                                <input type="checkbox" name="exclude" value="Mariscos" class="exclude-checkbox">
+                                <span class="text-xs text-gray-300">🦐 Mariscos</span>
+                            </label>
+                            <label class="exclude-item flex items-center gap-2 p-2 rounded border border-gray-700 cursor-pointer">
+                                <input type="checkbox" name="exclude" value="Pescado" class="exclude-checkbox">
+                                <span class="text-xs text-gray-300">🐟 Pescado</span>
+                            </label>
+                            <label class="exclude-item flex items-center gap-2 p-2 rounded border border-gray-700 cursor-pointer">
+                                <input type="checkbox" name="exclude" value="Huevo" class="exclude-checkbox">
+                                <span class="text-xs text-gray-300">🥚 Huevo</span>
+                            </label>
+                            <label class="exclude-item flex items-center gap-2 p-2 rounded border border-gray-700 cursor-pointer">
+                                <input type="checkbox" name="exclude" value="Nueces" class="exclude-checkbox">
+                                <span class="text-xs text-gray-300">🥜 Nueces</span>
+                            </label>
+                            <label class="exclude-item flex items-center gap-2 p-2 rounded border border-gray-700 cursor-pointer">
+                                <input type="checkbox" name="exclude" value="Soya" class="exclude-checkbox">
+                                <span class="text-xs text-gray-300">🫘 Soya</span>
+                            </label>
+                            <label class="exclude-item flex items-center gap-2 p-2 rounded border border-gray-700 cursor-pointer">
+                                <input type="checkbox" name="exclude" value="Picante" class="exclude-checkbox">
+                                <span class="text-xs text-gray-300">🌶️ Picante</span>
+                            </label>
+                            <label class="exclude-item flex items-center gap-2 p-2 rounded border border-gray-700 cursor-pointer">
+                                <input type="checkbox" name="exclude" value="Cerdo" class="exclude-checkbox">
+                                <span class="text-xs text-gray-300">🐷 Cerdo</span>
+                            </label>
+                            <label class="exclude-item flex items-center gap-2 p-2 rounded border border-gray-700 cursor-pointer">
+                                <input type="checkbox" name="exclude" value="Pollo" class="exclude-checkbox">
+                                <span class="text-xs text-gray-300">🍗 Pollo</span>
+                            </label>
+                            <label class="exclude-item flex items-center gap-2 p-2 rounded border border-gray-700 cursor-pointer">
+                                <input type="checkbox" name="exclude" value="Res" class="exclude-checkbox">
+                                <span class="text-xs text-gray-300">🥩 Res</span>
+                            </label>
+                            <label class="exclude-item flex items-center gap-2 p-2 rounded border border-gray-700 cursor-pointer">
+                                <input type="checkbox" name="exclude" value="Cebolla" class="exclude-checkbox">
+                                <span class="text-xs text-gray-300">🧅 Cebolla</span>
+                            </label>
+                        </div>
+
+                        <div class="mt-3">
+                            <label class="block text-[10px] text-gray-500 uppercase font-bold mb-1">
+                                <i class="fas fa-pen text-infit-pink mr-1"></i>Otros alimentos que desees excluir:
+                            </label>
+                            <textarea 
+                                id="exclude-other" 
+                                class="input-field w-full rounded p-2 text-sm min-h-[60px]" 
+                                placeholder="Ej: No me gusta el cilantro, soy alérgica al mariscos..."
+                            ></textarea>
+                        </div>
+                    </div>
+
+                    <!-- CAMPOS DINÁMICOS: NUTRICIÓN -->
+                    <div id="fields-nutrition" class="hidden space-y-4 border-t border-gray-800 pt-4">
+                        <div class="flex justify-between items-center">
+                            <p class="text-infit-pink text-xs font-bold uppercase"><i class="fas fa-apple-alt mr-1"></i> Datos Nutricionales</p>
+                        </div>
+                        
+                        <div class="grid grid-cols-3 gap-2">
+                            <div>
+                                <label class="block text-[10px] text-gray-500 uppercase font-bold mb-1">Edad</label>
+                                <input type="number" id="client-age" class="input-field w-full rounded p-2 text-sm" placeholder="25">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-gray-500 uppercase font-bold mb-1">Peso (kg)</label>
+                                <input type="text" id="client-weight" class="input-field w-full rounded p-2 text-sm" placeholder="65">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-gray-500 uppercase font-bold mb-1">Estatura (cm)</label>
+                                <input type="text" id="client-height" class="input-field w-full rounded p-2 text-sm" placeholder="160">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-500 uppercase font-bold mb-2">Nivel de Actividad</label>
+                            <select id="client-activity" class="input-field w-full rounded p-3 text-sm">
+                                <option value="" disabled selected>-- Selecciona tu Nivel --</option>
+                                <optgroup label="🏃 HAGO EJERCICIO / DEPORTE">
+                                    <option value="Ligero (Ejercicio 1-2 días)">Ligero (1-2 días/sem)</option>
+                                    <option value="Moderado (Ejercicio 3-4 días)">Moderado (3-4 días/sem)</option>
+                                    <option value="Intenso (Ejercicio 5+ días)">Intenso (5+ días/sem)</option>
+                                </optgroup>
+                                <optgroup label="💼 NO HAGO EJERCICIO (Vida Diaria)">
+                                    <option value="Sedentario (Oficina/Casa)">Sedentario (Oficina/Sentada)</option>
+                                    <option value="Activo (De pie/Caminar)">Activo (Trabajo físico/Caminar)</option>
+                                    <option value="Muy Activo (Carga pesada)">Muy Activo (Esfuerzo físico)</option>
+                                </optgroup>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- CAMPOS DINÁMICOS: ENTRENAMIENTO -->
+                    <div id="fields-training" class="hidden space-y-4 border-t border-gray-800 pt-4">
+                        <p class="text-infit-pink text-xs font-bold uppercase"><i class="fas fa-dumbbell mr-1"></i> Datos Entrenamiento</p>
+                        <div>
+                            <label class="block text-xs text-gray-500 uppercase font-bold mb-2">Lugar de Entreno</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="place" value="Gimnasio" class="peer hidden" checked>
+                                    <div class="input-field p-3 rounded text-center text-xs font-bold peer-checked:border-infit-pink peer-checked:text-infit-pink hover:bg-white/5">
+                                        <i class="fas fa-building mb-1 block text-lg"></i> Gimnasio
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="place" value="Casa" class="peer hidden">
+                                    <div class="input-field p-3 rounded text-center text-xs font-bold peer-checked:border-infit-pink peer-checked:text-infit-pink hover:bg-white/5">
+                                        <i class="fas fa-home mb-1 block text-lg"></i> Casa (Mancuernas)
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-xs text-gray-500 uppercase font-bold mb-2">Días Disponibles</label>
+                            <div class="flex justify-between gap-1">
+                                <label class="cursor-pointer flex-1"><input type="checkbox" value="Lun" class="day-checkbox hidden"><div class="input-field h-8 flex items-center justify-center rounded text-[10px]">L</div></label>
+                                <label class="cursor-pointer flex-1"><input type="checkbox" value="Mar" class="day-checkbox hidden"><div class="input-field h-8 flex items-center justify-center rounded text-[10px]">M</div></label>
+                                <label class="cursor-pointer flex-1"><input type="checkbox" value="Mié" class="day-checkbox hidden"><div class="input-field h-8 flex items-center justify-center rounded text-[10px]">M</div></label>
+                                <label class="cursor-pointer flex-1"><input type="checkbox" value="Jue" class="day-checkbox hidden"><div class="input-field h-8 flex items-center justify-center rounded text-[10px]">J</div></label>
+                                <label class="cursor-pointer flex-1"><input type="checkbox" value="Vie" class="day-checkbox hidden"><div class="input-field h-8 flex items-center justify-center rounded text-[10px]">V</div></label>
+                                <label class="cursor-pointer flex-1"><input type="checkbox" value="Sáb" class="day-checkbox hidden"><div class="input-field h-8 flex items-center justify-center rounded text-[10px]">S</div></label>
+                                <label class="cursor-pointer flex-1"><input type="checkbox" value="Dom" class="day-checkbox hidden"><div class="input-field h-8 flex items-center justify-center rounded text-[10px]">D</div></label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 sticky bottom-0 bg-[#0a0a0a] border-t border-gray-800">
+                        <button type="submit" id="submit-btn" class="w-full bg-[#25D366] text-white font-bold py-4 rounded-lg uppercase tracking-widest hover:bg-[#20bd5a] transition-colors flex justify-center items-center gap-2 shadow-[0_0_15px_rgba(37,211,102,0.3)]">
+                            <i class="fab fa-whatsapp text-2xl"></i>
+                            <span>Finalizar Pedido en WhatsApp</span>
+                        </button>
+                        <p class="text-[10px] text-center text-gray-500 mt-2">
+                            <i class="fas fa-exclamation-circle text-infit-pink"></i> Es necesario hacer clic para enviar los datos por WhatsApp.
+                        </p>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE VIDEO -->
+    <div id="video-modal" class="fixed inset-0 z-[120] hidden bg-black/95 flex items-center justify-center p-4">
+        <div class="relative w-full max-w-4xl bg-black rounded-lg overflow-hidden border border-infit-pink/30 shadow-2xl">
+            <button onclick="closeVideo()" class="absolute top-2 right-2 z-10 bg-black/50 text-white hover:text-infit-pink rounded-full w-10 h-10 flex items-center justify-center text-xl backdrop-blur-sm border border-white/20">
+                <i class="fas fa-times"></i>
+            </button>
+            
+            <div class="aspect-video w-full">
+                <video id="main-video-player" class="w-full h-full object-contain" controls controlsList="nodownload">
+                    <source src="" type="video/mp4">
+                    Tu navegador no soporta videos HTML5.
+                </video>
+            </div>
+            
+            <div class="p-4 bg-[#121212]">
+                <h4 id="video-title" class="text-infit-pink font-bold uppercase text-lg">Vista Previa</h4>
+                <p class="text-gray-400 text-xs mt-1">Mira un poco de lo que incluye este plan.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Overlay -->
+    <div id="success-overlay" class="fixed inset-0 z-[110] hidden bg-black flex flex-col items-center justify-center p-4 text-center">
+        <div class="bg-infit-pink/10 p-6 rounded-full mb-6 animate-bounce">
+            <i class="fas fa-check text-4xl text-infit-pink"></i>
+        </div>
+        <h2 class="text-3xl font-heading font-bold text-white uppercase italic mb-2">¡Todo Listo!</h2>
+        <p class="text-gray-400 max-w-md mb-8">
+            Gracias <span id="success-name" class="text-infit-pink font-bold"></span>.
+            <br>
+            Hemos abierto WhatsApp para que confirmes tu inscripción.
+        </p>
+        <button onclick="location.reload()" class="text-gray-500 hover:text-white underline text-xs">Volver al inicio</button>
+    </div>
+
+    <footer class="bg-black py-8 border-t border-gray-900 mt-auto">
+        <div class="text-center">
+            <p class="text-infit-gold font-heading font-bold text-xl italic tracking-widest">IN<span class="text-white">FIT</span></p>
+            <p class="text-gray-700 text-[10px] uppercase tracking-widest mt-1">Santa Ana Hueytlalpan · Hidalgo · México</p>
+            <p class="text-gray-800 text-[9px] mt-4">Desarrollado con ⚡ para tu Mejor Versión</p>
+        </div>
+    </footer>
+
+    <script>
+        // ==========================================
+        //  1. CONFIGURACIÓN EDITABLE
+        // ==========================================
+        let config = {
+            promoText: "Aprovecha el precio especial y los retos activos: invita a 1, 2 o 3 amigos y comiencen juntos su mejor versión. Entre más se unan, mayor descuento obtienen.",
+            priceNutri: 199,
+            priceTrain: 299,
+            priceCombo: 399,
+            priceOld: 700,
+            comboNote: "*La opción que genera mejores resultados estadísticamente.*",
+            priceLcarnitina: 300,
+            lcarnitinaFrascos: 1,
+            priceOrientacion: 200
+        };
+        // ==========================================
+
+        // ==========================================
+        //  2. ESTADO L-CARNITINA POR PLAN
+        // ==========================================
+        let lcarnitinaState = {
+            nutri: false,
+            train: false,
+            combo: false
+        };
+
+        // ==========================================
+        //  2C. ESTADO DE ORIENTACIÓN PRESENCIAL
+        // ==========================================
+        let orientacionState = {
+            nutri: false,   // No aplica para Nutrición (siempre false)
+            train: false,
+            combo: false
+        };
+
+        function toggleOrientacion(planId) {
+            // Solo permitir activar para train o combo
+            if (planId !== 'train' && planId !== 'combo') return;
+
+            orientacionState[planId] = !orientacionState[planId];
+            const toggle = document.getElementById(`orientacion-toggle-${planId}`);
+            const note = document.getElementById(`orientacion-note-${planId}`);
+
+            if (orientacionState[planId]) {
+                toggle.classList.add('active');
+                note.classList.remove('hidden');
+            } else {
+                toggle.classList.remove('active');
+                note.classList.add('hidden');
+            }
+
+            // Actualizar modal si está abierto para ese plan
+            updateModalSummary();
+        }
+
+        function getOrientacionInfo(planName) {
+            const planId = getSelectedPlanId(planName);
+            if (planId !== 'train' && planId !== 'combo') {
+                return { active: false, totalPrice: 0, perPersonPrice: 0, divisor: 1 };
+            }
+            const total = config.priceOrientacion;
+            // Yo solo = 1 persona paga el total; en reto (2/3/4) se divide entre integrantes
+            const divisor = retoParticipantes >= 2 ? retoParticipantes : 1;
+            const perPerson = Math.round(total / divisor);
+            return {
+                active: orientacionState[planId],
+                totalPrice: total,
+                perPersonPrice: perPerson,
+                divisor: divisor
+            };
+        }
+
+
+        // ==========================================
+        //  2B. ESTADO DE RETO COMPARTIDO
+        // ==========================================
+        let retoParticipantes = 0; // 0 = yo solo, 2, 3, o 4 integrantes
+
+        function getDiscountRate(participants) {
+            if (participants === 2) return 0.10;
+            if (participants === 3) return 0.15;
+            if (participants === 4) return 0.20;
+            return 0;
+        }
+
+        function getDiscountedPrice(basePrice, participants) {
+            const rate = getDiscountRate(participants);
+            return Math.round(basePrice * (1 - rate));
+        }
+
+        function selectParticipantes(num) {
+            retoParticipantes = num;
+            document.querySelectorAll('.reto-option').forEach(btn => {
+                if (parseInt(btn.dataset.participants) === num) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+            updatePricingDisplay();
+        }
+
+        function updatePricingDisplay() {
+            const rate = getDiscountRate(retoParticipantes);
+            const nutriDiscounted = getDiscountedPrice(config.priceNutri, retoParticipantes);
+            const trainDiscounted = getDiscountedPrice(config.priceTrain, retoParticipantes);
+            const comboDiscounted = getDiscountedPrice(config.priceCombo, retoParticipantes);
+
+            // Nota "precio por integrante" (general + por plan)
+            const priceInfoNote = document.getElementById('reto-price-info-note');
+            const nutriPerPerson = document.getElementById('nutri-per-person-note');
+            const trainPerPerson = document.getElementById('train-per-person-note');
+            const comboPerPerson = document.getElementById('combo-per-person-note');
+            if (rate > 0) {
+                priceInfoNote.classList.remove('hidden');
+                nutriPerPerson.classList.remove('hidden');
+                trainPerPerson.classList.remove('hidden');
+                comboPerPerson.classList.remove('hidden');
+            } else {
+                priceInfoNote.classList.add('hidden');
+                nutriPerPerson.classList.add('hidden');
+                trainPerPerson.classList.add('hidden');
+                comboPerPerson.classList.add('hidden');
+            }
+
+            // Plan Nutrición
+            document.getElementById('display-price-nutri').textContent = nutriDiscounted;
+            const nutriOrigRow = document.getElementById('nutri-original-row');
+            const nutriBadge = document.getElementById('nutri-discount-badge');
+            if (rate > 0) {
+                nutriOrigRow.classList.remove('hidden');
+                document.getElementById('display-price-nutri-original').textContent = config.priceNutri;
+                nutriBadge.classList.remove('hidden');
+                document.getElementById('nutri-savings').textContent = config.priceNutri - nutriDiscounted;
+            } else {
+                nutriOrigRow.classList.add('hidden');
+                nutriBadge.classList.add('hidden');
+            }
+
+            // Plan Entrenamiento
+            document.getElementById('display-price-train').textContent = trainDiscounted;
+            const trainOrigRow = document.getElementById('train-original-row');
+            const trainBadge = document.getElementById('train-discount-badge');
+            if (rate > 0) {
+                trainOrigRow.classList.remove('hidden');
+                document.getElementById('display-price-train-original').textContent = config.priceTrain;
+                trainBadge.classList.remove('hidden');
+                document.getElementById('train-savings').textContent = config.priceTrain - trainDiscounted;
+            } else {
+                trainOrigRow.classList.add('hidden');
+                trainBadge.classList.add('hidden');
+            }
+
+            // Plan Combo Total
+            document.getElementById('display-price-combo').textContent = comboDiscounted;
+            const comboOrigRow = document.getElementById('combo-original-row');
+            const comboBadge = document.getElementById('combo-discount-badge');
+            const comboSavingsText = document.getElementById('combo-savings-text');
+            if (rate > 0) {
+                comboOrigRow.classList.remove('hidden');
+                document.getElementById('display-price-combo-original').textContent = config.priceCombo;
+                comboBadge.classList.remove('hidden');
+                document.getElementById('combo-savings').textContent = config.priceCombo - comboDiscounted;
+                const comboSavings = config.priceCombo - comboDiscounted;
+                comboSavingsText.textContent = `Ahorras $${comboSavings} MXN con tu reto (más $${config.priceOld - config.priceCombo} vs. separados)`;
+            } else {
+                comboOrigRow.classList.add('hidden');
+                comboBadge.classList.add('hidden');
+                comboSavingsText.textContent = `Ahorras $${config.priceOld - config.priceCombo} vs. planes separados`;
+            }
+
+            // Actualizar textos de orientación presencial (precio por integrante)
+            // cuando hay reto activo, los $200 totales se dividen entre las integrantes
+            const divOrient = retoParticipantes >= 2 ? retoParticipantes : 1;
+            const perPersonOrient = Math.round(config.priceOrientacion / divOrient);
+            const perPersonCombo = document.querySelector('.orientacion-perperson-combo');
+            const perPersonTrain = document.querySelector('.orientacion-perperson-train');
+            const orientNoteText = retoParticipantes >= 2 ? `· $${perPersonOrient} c/u (entre ${retoParticipantes})` : '';
+            if (perPersonCombo) perPersonCombo.textContent = orientNoteText;
+            if (perPersonTrain) perPersonTrain.textContent = orientNoteText;
+        }
+
+        function toggleLcarnitina(planId) {
+            lcarnitinaState[planId] = !lcarnitinaState[planId];
+            const toggle = document.getElementById(`lcarnitina-toggle-${planId}`);
+            const note = document.getElementById(`lcarnitina-note-${planId}`);
+
+            if (lcarnitinaState[planId]) {
+                toggle.classList.add('active');
+                note.classList.remove('hidden');
+            } else {
+                toggle.classList.remove('active');
+                note.classList.add('hidden');
+            }
+
+            // Actualizar modal si está abierto para ese plan
+            updateModalSummary();
+        }
+
+        function getSelectedPlanId(planName) {
+            if (planName === 'Nutrición') return 'nutri';
+            if (planName === 'Entrenamiento') return 'train';
+            if (planName === 'Combo Total') return 'combo';
+            return null;
+        }
+
+        function updateModalSummary() {
+            const planId = getSelectedPlanId(selectedPlan.name);
+            const hasLcarnitina = planId ? lcarnitinaState[planId] : false;
+            const lcarnitinaSummary = document.getElementById('modal-lcarnitina-summary');
+            const orientacionSummary = document.getElementById('modal-orientacion-summary');
+            const totalSection = document.getElementById('modal-total-section');
+            const totalNote = document.getElementById('modal-total-note');
+
+            // Info de orientación presencial
+            const orientInfo = getOrientacionInfo(selectedPlan.name);
+            let extrasTotal = 0;
+            let extrasLabels = [];
+
+            // L-Carnitina
+            if (hasLcarnitina) {
+                const lcarnitinaPrice = config.priceLcarnitina;
+                const lcarnitinaFrascos = config.lcarnitinaFrascos;
+                extrasTotal += lcarnitinaPrice;
+                extrasLabels.push(`L-Carnitina`);
+
+                document.getElementById('modal-lcarnitina-price').textContent = `$${lcarnitinaPrice}`;
+                lcarnitinaSummary.querySelector('.text-white.font-bold.text-sm').textContent = `${lcarnitinaFrascos} frasco${lcarnitinaFrascos > 1 ? 's' : ''}`;
+                lcarnitinaSummary.classList.remove('hidden');
+            } else {
+                lcarnitinaSummary.classList.add('hidden');
+            }
+
+            // Orientación Presencial
+            if (orientInfo.active) {
+                extrasTotal += orientInfo.perPersonPrice;
+                extrasLabels.push(`Orientación`);
+                document.getElementById('modal-orientacion-price').textContent = `$${orientInfo.perPersonPrice}`;
+                // Actualizar descripción y etiqueta según si hay reto activo
+                const descEl = document.getElementById('modal-orientacion-desc');
+                const labelEl = document.getElementById('modal-orientacion-label');
+                if (retoParticipantes >= 2) {
+                    descEl.textContent = `1ª semana · $${orientInfo.totalPrice} total / $${orientInfo.perPersonPrice} c/u`;
+                    labelEl.textContent = `Por integrante`;
+                } else {
+                    descEl.textContent = `1ª semana · Gym Santa Ana`;
+                    labelEl.textContent = `Cargo fijo`;
+                }
+                orientacionSummary.classList.remove('hidden');
+            } else {
+                orientacionSummary.classList.add('hidden');
+            }
+
+            // Total: mostrar si hay L-Carnitina, Orientación, o reto activo
+            if (hasLcarnitina || orientInfo.active || retoParticipantes >= 2) {
+                const totalPrice = selectedPlan.price + extrasTotal;
+                let noteText = 'Plan';
+                if (retoParticipantes >= 2) noteText += ' (con descuento reto)';
+                if (extrasLabels.length > 0) noteText += ' + ' + extrasLabels.join(' + ');
+                totalNote.textContent = noteText;
+                document.getElementById('modal-total-price').textContent = `$${totalPrice}`;
+                totalSection.classList.remove('hidden');
+            } else {
+                totalSection.classList.add('hidden');
+            }
+        }
+        // ==========================================
+
+        // ==========================================
+        //  3. LÓGICA DE FIREBASE Y NEGOCIO
+        // ==========================================
+        
+        let db;
+        let auth;
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {
+            apiKey: "AIzaSyAQGBdxeLXvFrhGSgOvDpJbswbeJ3Fi48Y",
+            authDomain: "infit-bienvenida-mx.firebaseapp.com",
+            projectId: "infit-bienvenida-mx",
+            storageBucket: "infit-bienvenida-mx.firebasestorage.app",
+            messagingSenderId: "204458486575",
+            appId: "1:204458486575:web:57a2a7b62053cd33afcfda"
+        };
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'infit-web';
+
+        try {
+            if (typeof firebase !== 'undefined' && !firebase.apps.length) {
+                firebase.initializeApp(firebaseConfig);
+                db = firebase.firestore();
+                auth = firebase.auth();
+                
+                if (typeof __initial_auth_token !== 'undefined') {
+                    auth.signInWithCustomToken(__initial_auth_token);
+                } else {
+                    auth.signInAnonymously().catch(e => console.error("Auth Error", e));
+                }
+            }
+        } catch (e) { console.warn("Modo offline/demo o error config", e); }
+
+        let selectedPlan = { name: '', price: 0 };
+        let affiliateCode = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            
+            const ref = urlParams.get('ref');
+            if (ref) {
+                affiliateCode = ref;
+                document.getElementById('affiliate-badge').classList.remove('hidden');
+                document.getElementById('affiliate-badge').classList.add('inline-block');
+                document.getElementById('affiliate-name').textContent = ref;
+            }
+
+            const isAdmin = urlParams.get('admin') === 'true';
+            if (isAdmin) {
+                const adminElements = document.querySelectorAll('.admin-only');
+                adminElements.forEach(el => el.style.display = 'block');
+                console.log("Modo Admin Activado");
+            }
+
+            loadConfig();
+            setupStepIndicators();
+        });
+
+        function setupStepIndicators() {
+            const nameInput = document.getElementById('client-name');
+            const cityInput = document.getElementById('client-city');
+            
+            [nameInput, cityInput].forEach(input => {
+                input.addEventListener('input', updateStepIndicators);
+            });
+            
+            document.querySelectorAll('.goal-radio').forEach(radio => {
+                radio.addEventListener('change', () => {
+                    const step2 = document.getElementById('step-2');
+                    const step3 = document.getElementById('step-3');
+                    step2.classList.remove('active');
+                    step2.classList.add('completed');
+                    step3.classList.add('active');
+                });
+            });
+
+            document.querySelectorAll('.cuisine-radio').forEach(radio => {
+                radio.addEventListener('change', () => {
+                    const step3 = document.getElementById('step-3');
+                    const step4 = document.getElementById('step-4');
+                    step3.classList.remove('active');
+                    step3.classList.add('completed');
+                    step4.classList.add('active');
+                });
+            });
+
+            document.querySelectorAll('.exclude-checkbox').forEach(checkbox => {
+                checkbox.addEventListener('change', updateExcludeStep);
+            });
+
+            document.getElementById('exclude-other').addEventListener('input', updateExcludeStep);
+        }
+
+        function updateExcludeStep() {
+            const step4 = document.getElementById('step-4');
+            const step5 = document.getElementById('step-5');
+            const checkedItems = document.querySelectorAll('.exclude-checkbox:checked');
+            const excludeOther = document.getElementById('exclude-other').value.trim();
+            
+            if (checkedItems.length > 0 || excludeOther !== '') {
+                step4.classList.remove('active');
+                step4.classList.add('completed');
+                step5.classList.add('active');
+            }
+        }
+        
+        function updateStepIndicators() {
+            const name = document.getElementById('client-name').value;
+            const city = document.getElementById('client-city').value;
+            const step1 = document.getElementById('step-1');
+            const step2 = document.getElementById('step-2');
+            
+            if (name && city) {
+                step1.classList.remove('active');
+                step1.classList.add('completed');
+                step2.classList.add('active');
+            }
+        }
+
+        function resetStepIndicators() {
+            for (let i = 1; i <= 5; i++) {
+                const step = document.getElementById(`step-${i}`);
+                step.classList.remove('active', 'completed');
+            }
+            document.getElementById('step-1').classList.add('active');
+            
+            document.querySelectorAll('.goal-radio').forEach(radio => radio.checked = false);
+            document.querySelectorAll('.cuisine-radio').forEach(radio => radio.checked = false);
+            document.querySelectorAll('.exclude-checkbox').forEach(checkbox => checkbox.checked = false);
+            document.getElementById('exclude-other').value = '';
+            document.getElementById('client-referrer').value = '';
+        }
+
+        function playVideo(type) {
+            const modal = document.getElementById('video-modal');
+            const video = document.getElementById('main-video-player');
+            const title = document.getElementById('video-title');
+            
+            let src = '';
+            
+            if (type === 'nutri') {
+                src = 'PA%20+%20Eliminacion.mp4';
+                title.textContent = "PREVIEW: Plan de Nutrición";
+            } else if (type === 'entreno') {
+                src = 'PE%20+%20Reto%20Hombres.mp4';
+                title.textContent = "PREVIEW: Entrenamiento Digital";
+            }
+            
+            video.src = src;
+            modal.classList.remove('hidden');
+            
+            video.play().catch(e => console.log("Auto-play prevenido por navegador", e));
+        }
+
+        function closeVideo() {
+            const modal = document.getElementById('video-modal');
+            const video = document.getElementById('main-video-player');
+            
+            video.pause();
+            video.currentTime = 0;
+            video.src = "";
+            modal.classList.add('hidden');
+        }
+
+        function loadConfig() {
+            document.getElementById('display-promo').textContent = config.promoText;
+            document.getElementById('display-price-nutri').textContent = config.priceNutri;
+            document.getElementById('display-price-train').textContent = config.priceTrain;
+            document.getElementById('display-price-combo').textContent = config.priceCombo;
+            document.getElementById('display-price-old').textContent = config.priceOld;
+            document.getElementById('display-combo-note').textContent = config.comboNote;
+
+            // Actualizar precios L-Carnitina en las tarjetas
+            document.getElementById('lcarnitina-price-nutri').textContent = config.priceLcarnitina;
+            document.getElementById('lcarnitina-price-combo').textContent = config.priceLcarnitina;
+            document.getElementById('lcarnitina-price-train').textContent = config.priceLcarnitina;
+            document.querySelectorAll('.lcarnitina-amount-nutri').forEach(el => el.textContent = config.priceLcarnitina);
+            document.querySelectorAll('.lcarnitina-amount-combo').forEach(el => el.textContent = config.priceLcarnitina);
+            document.querySelectorAll('.lcarnitina-amount-train').forEach(el => el.textContent = config.priceLcarnitina);
+
+            // Actualizar precios de Orientación Presencial en las tarjetas (precio fijo)
+            document.getElementById('orientacion-price-combo').textContent = config.priceOrientacion;
+            document.getElementById('orientacion-price-train').textContent = config.priceOrientacion;
+            document.querySelectorAll('.orientacion-amount-combo').forEach(el => el.textContent = config.priceOrientacion);
+            document.querySelectorAll('.orientacion-amount-train').forEach(el => el.textContent = config.priceOrientacion);
+
+            document.getElementById('edit-promo').value = config.promoText;
+            document.getElementById('edit-price-nutri').value = config.priceNutri;
+            document.getElementById('edit-price-train').value = config.priceTrain;
+            document.getElementById('edit-price-combo').value = config.priceCombo;
+            document.getElementById('edit-price-old').value = config.priceOld;
+            document.getElementById('edit-price-lcarnitina').value = config.priceLcarnitina;
+            document.getElementById('edit-lcarnitina-frascos').value = config.lcarnitinaFrascos;
+            document.getElementById('edit-combo-note').value = config.comboNote;
+
+            // Aplicar descuentos de reto compartido (L-carnitina NO se descuenta)
+            updatePricingDisplay();
+        }
+
+        function updateContent() {
+            config.promoText = document.getElementById('edit-promo').value;
+            config.priceNutri = document.getElementById('edit-price-nutri').value;
+            config.priceTrain = document.getElementById('edit-price-train').value;
+            config.priceCombo = document.getElementById('edit-price-combo').value;
+            config.priceOld = document.getElementById('edit-price-old').value;
+            config.priceLcarnitina = parseInt(document.getElementById('edit-price-lcarnitina').value) || 300;
+            config.lcarnitinaFrascos = parseInt(document.getElementById('edit-lcarnitina-frascos').value) || 1;
+            config.comboNote = document.getElementById('edit-combo-note').value;
+            loadConfig();
+        }
+
+        function toggleEditor() {
+            document.getElementById('editor-panel').classList.toggle('open');
+        }
+
+        function copyConfig() {
+            const code = `let config = {
+    promoText: "${config.promoText}",
+    priceNutri: ${config.priceNutri},
+    priceTrain: ${config.priceTrain},
+    priceCombo: ${config.priceCombo},
+    priceOld: ${config.priceOld},
+    comboNote: "${config.comboNote.replace(/\n/g, '')}",
+    priceLcarnitina: ${config.priceLcarnitina},
+    lcarnitinaFrascos: ${config.lcarnitinaFrascos}
+};`;
+            
+            navigator.clipboard.writeText(code).then(() => {
+                alert("¡Código copiado al portapapeles!");
+            });
+        }
+
+        function selectPlan(planName) {
+            let basePrice = 0;
+            let discountedPrice = 0;
+            const fieldsNutri = document.getElementById('fields-nutrition');
+            const fieldsTrain = document.getElementById('fields-training');
+            const fieldsCuisine = document.getElementById('fields-cuisine');
+            const fieldsExclude = document.getElementById('fields-exclude');
+            
+            // Referencias a las opciones de cocina
+            const cuisineActiveOption = document.getElementById('cuisine-active-option');
+            const cuisineHidalgoOption = document.getElementById('cuisine-hidalgo-option');
+            const cuisineUniversalOption = document.getElementById('cuisine-universal-option');
+
+            // Ocultar todos los campos dinámicos primero
+            fieldsNutri.classList.add('hidden');
+            fieldsTrain.classList.add('hidden');
+            fieldsCuisine.classList.add('hidden');
+            fieldsExclude.classList.add('hidden');
+            
+            // Mostrar todas las opciones de cocina por defecto
+            cuisineActiveOption.style.display = 'block';
+            cuisineHidalgoOption.style.display = 'block';
+            cuisineUniversalOption.style.display = 'block';
+            
+            if (planName === 'Nutrición') {
+                basePrice = parseInt(config.priceNutri);
+                discountedPrice = getDiscountedPrice(config.priceNutri, retoParticipantes);
+                fieldsNutri.classList.remove('hidden');
+                fieldsCuisine.classList.remove('hidden');
+                fieldsExclude.classList.remove('hidden');
+                // Para Nutrición: mostrar las 3 opciones (Activo/Deportista + Tradicional + Universal)
+                // Ya están visibles por defecto
+                
+            } else if (planName === 'Entrenamiento') {
+                basePrice = parseInt(config.priceTrain);
+                discountedPrice = getDiscountedPrice(config.priceTrain, retoParticipantes);
+                fieldsTrain.classList.remove('hidden');
+                // Para Entrenamiento: no mostrar opciones de cocina
+                
+            } else if (planName === 'Combo Total') {
+                basePrice = parseInt(config.priceCombo);
+                discountedPrice = getDiscountedPrice(config.priceCombo, retoParticipantes);
+                fieldsNutri.classList.remove('hidden');
+                fieldsTrain.classList.remove('hidden');
+                fieldsCuisine.classList.remove('hidden');
+                fieldsExclude.classList.remove('hidden');
+                
+                // Para Combo Total: SOLO mostrar la opción Activo / Deportista
+                cuisineActiveOption.style.display = 'block';
+                cuisineHidalgoOption.style.display = 'none';
+                cuisineUniversalOption.style.display = 'none';
+                
+                // Auto-seleccionar la opción de Plan Activo / Deportista para Combo
+                const activeRadio = cuisineActiveOption.querySelector('input[type="radio"]');
+                if (activeRadio) {
+                    activeRadio.checked = true;
+                }
+            }
+
+            const discountAmount = basePrice - discountedPrice;
+            selectedPlan = {
+                name: planName,
+                price: discountedPrice,
+                basePrice: basePrice,
+                discountAmount: discountAmount,
+                participantes: retoParticipantes
+            };
+            document.getElementById('modal-plan-name').textContent = planName;
+            document.getElementById('modal-plan-price').textContent = `$${discountedPrice}`;
+
+            // Gestionar resumen de Reto Compartido en el modal
+            const retoSummary = document.getElementById('modal-reto-summary');
+            if (retoParticipantes >= 2) {
+                retoSummary.classList.remove('hidden');
+                const discountPct = Math.round(getDiscountRate(retoParticipantes) * 100);
+                document.getElementById('modal-reto-desc').textContent = `${retoParticipantes} integrantes - ${discountPct}% descuento`;
+                document.getElementById('modal-reto-savings').textContent = `-$${discountAmount}`;
+            } else {
+                retoSummary.classList.add('hidden');
+            }
+
+            // Si el plan es Nutrición, forzar orientación en false (no aplica)
+            if (planName === 'Nutrición') {
+                orientacionState.nutri = false;
+            }
+
+            // Actualizar resumen de L-Carnitina y Orientación en modal
+            updateModalSummary();
+
+            resetStepIndicators();
+            
+            const modal = document.getElementById('order-modal');
+            const panel = document.getElementById('modal-panel');
+            modal.classList.remove('hidden');
+            setTimeout(() => panel.classList.remove('translate-y-full'), 10);
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('order-modal');
+            const panel = document.getElementById('modal-panel');
+            panel.classList.add('translate-y-full');
+            setTimeout(() => modal.classList.add('hidden'), 300);
+        }
+
+        async function handleOrder(e) {
+            e.preventDefault();
+            const submitBtn = document.getElementById('submit-btn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Guardando...';
+
+            const planId = getSelectedPlanId(selectedPlan.name);
+            const hasLcarnitina = planId ? lcarnitinaState[planId] : false;
+            const lcarnitinaPrice = hasLcarnitina ? config.priceLcarnitina : 0;
+            const lcarnitinaFrascos = hasLcarnitina ? config.lcarnitinaFrascos : 0;
+
+            // Orientación Presencial (solo train/combo)
+            const orientInfo = getOrientacionInfo(selectedPlan.name);
+            const hasOrientacion = orientInfo.active;
+            const orientacionPrice = hasOrientacion ? orientInfo.perPersonPrice : 0;
+            const orientacionTotal = hasOrientacion ? orientInfo.totalPrice : 0;
+
+            const extrasTotal = lcarnitinaPrice + orientacionPrice;
+            const totalPrice = selectedPlan.price + extrasTotal;
+
+            const formData = {
+                name: document.getElementById('client-name').value,
+                city: document.getElementById('client-city').value,
+                plan: selectedPlan.name,
+                price: selectedPlan.price,
+                basePrice: selectedPlan.basePrice,
+                discountAmount: selectedPlan.discountAmount,
+                participantes: retoParticipantes,
+                gender: 'M',
+                region: 'MX',
+                currency: 'MXN',
+                lcarnitina: hasLcarnitina,
+                lcarnitinaFrascos: lcarnitinaFrascos,
+                lcarnitinaPrice: lcarnitinaPrice,
+                orientacionPresencial: hasOrientacion,
+                orientacionPrice: orientacionPrice,
+                orientacionTotalPrice: orientacionTotal,
+                orientacionDivisor: hasOrientacion ? orientInfo.divisor : 1,
+                extrasTotal: extrasTotal,
+                totalPrice: totalPrice,
+                affiliate: affiliateCode || 'Orgánico',
+                timestamp: new Date().toISOString()
+            };
+
+            let detailsText = "";
+
+            // Reto Compartido en el mensaje
+            if (retoParticipantes >= 2) {
+                const discountPct = Math.round(getDiscountRate(retoParticipantes) * 100);
+                detailsText += `%0A%0A👯‍♂️ *RETO COMPARTIDO*%0A• ${retoParticipantes} integrantes%0A• Descuento: ${discountPct}% aplicado al plan%0A• Ahorro por integrante: $${selectedPlan.discountAmount} MXN%0A• 📲 Herramienta digital de retos (premios y castigos) incluida`;
+            }
+
+            const selectedGoal = document.querySelector('input[name="goal"]:checked');
+            if (selectedGoal) {
+                formData.goal = selectedGoal.value;
+                detailsText += `%0A%0A🎯 *OBJETIVO*%0A• ${formData.goal}`;
+            }
+
+            const referrerName = document.getElementById('client-referrer').value.trim();
+            if (referrerName) {
+                formData.referredBy = referrerName;
+                detailsText += `%0A%0A❤️ *RECOMENDADO POR*%0A• ${referrerName}`;
+            }
+
+            const selectedCuisine = document.querySelector('input[name="cuisine"]:checked');
+            if (selectedCuisine) {
+                formData.cuisine = selectedCuisine.value;
+                detailsText += `%0A%0A🍽️ *PREFERENCIA DE COCINA*%0A• ${formData.cuisine}`;
+            }
+
+            const excludedItems = [];
+            document.querySelectorAll('.exclude-checkbox:checked').forEach(checkbox => {
+                excludedItems.push(checkbox.value);
+            });
+            const excludeOtherText = document.getElementById('exclude-other').value.trim();
+            
+            if (excludedItems.length > 0 || excludeOtherText !== '') {
+                formData.excludedFoods = excludedItems;
+                formData.excludedFoodsOther = excludeOtherText;
+                
+                detailsText += `%0A%0A🚫 *ALIMENTOS A EXCLUIR*`;
+                if (excludedItems.length > 0) {
+                    detailsText += `%0A• ${excludedItems.join('%0A• ')}`;
+                }
+                if (excludeOtherText !== '') {
+                    detailsText += `%0A• Otros: ${excludeOtherText}`;
+                }
+            }
+
+            if (!document.getElementById('fields-nutrition').classList.contains('hidden')) {
+                formData.age = document.getElementById('client-age').value;
+                formData.weight = document.getElementById('client-weight').value;
+                formData.height = document.getElementById('client-height').value;
+                formData.activity = document.getElementById('client-activity').value;
+                
+                detailsText += `%0A%0A🍎 *DATOS NUTRICIÓN*%0A• Edad: ${formData.age} años%0A• Peso: ${formData.weight} kg%0A• Estatura: ${formData.height} cm%0A• Actividad: ${formData.activity || 'No especificada'}`;
+            }
+
+            if (!document.getElementById('fields-training').classList.contains('hidden')) {
+                const place = document.querySelector('input[name="place"]:checked').value;
+                const days = Array.from(document.querySelectorAll('.day-checkbox:checked')).map(cb => cb.value).join(', ');
+                
+                formData.place = place;
+                formData.days = days;
+                
+                detailsText += `%0A%0A🏋️ *DATOS ENTRENO*%0A• Lugar: ${place}%0A• Días Disp: ${days || 'Por definir'}`;
+            }
+
+            // Detalle de L-Carnitina en WhatsApp
+            let lcarnitinaText = '';
+            if (hasLcarnitina) {
+                lcarnitinaText = `%0A%0A💊 *L-CARNITINA AGREGADA*%0A• ${lcarnitinaFrascos} frasco${lcarnitinaFrascos > 1 ? 's' : ''}%0A• Precio: $${lcarnitinaPrice} MXN`;
+            }
+
+            // Detalle de Orientación Presencial en WhatsApp
+            let orientacionText = '';
+            if (hasOrientacion) {
+                if (retoParticipantes >= 2) {
+                    orientacionText = `%0A%0A🏋️ *ORIENTACIÓN PRESENCIAL EN GYM*%0A• 1ª semana de orientación presencial en gym de Santa Ana%0A• Te enseño tu rutina paso a paso, resolvemos dudas y aprendes a usar equipos y apps%0A• Costo total: $${orientacionTotal} MXN (dividido entre ${retoParticipantes} integrantes)%0A• A pagar por integrante: $${orientacionPrice} MXN%0A⚠️ *No incluye la mensualidad del gym*`;
+                } else {
+                    orientacionText = `%0A%0A🏋️ *ORIENTACIÓN PRESENCIAL EN GYM*%0A• 1ª semana de orientación presencial en gym de Santa Ana%0A• Te enseño tu rutina paso a paso, resolvemos dudas y aprendes a usar equipos y apps%0A• Precio: $${orientacionPrice} MXN%0A⚠️ *No incluye la mensualidad del gym*`;
+                }
+            }
+
+            if (db) {
+                try {
+                    const user = auth.currentUser;
+                    const collectionPath = user 
+                        ? db.collection('artifacts').doc(appId).collection('public').doc('data').collection('leads')
+                        : null;
+
+                    if (collectionPath) await collectionPath.add(formData);
+                } catch (error) { console.error("Error guardando lead en Firebase:", error); }
+            }
+
+            const phone = "527751056744";
+            const retoBadgeText = retoParticipantes >= 2 ? ` 👯‍♂️ (Reto ${retoParticipantes})` : '';
+            const orientBadgeText = hasOrientacion ? ` 🏋️` : '';
+            const header = `Hola INFIT! 🚀 Soy *${formData.name}* de ${formData.city}.%0A%0A🔥 Quiero empezar mi *${formData.plan}* ($${formData.price} MXN / Mes)${retoBadgeText}${orientBadgeText}.${lcarnitinaText}${orientacionText}`;
+            let totalText = '';
+            if (extrasTotal > 0) {
+                const extrasLabels = [];
+                if (hasLcarnitina) extrasLabels.push('L-Carnitina');
+                if (hasOrientacion) extrasLabels.push('Orientación');
+                const extrasStr = extrasLabels.length > 0 ? ` + ${extrasLabels.join(' + ')}` : '';
+                totalText = `%0A%0A💰 *TOTAL A PAGAR: $${totalPrice} MXN por integrante* (Plan${retoParticipantes >= 2 ? ' con descuento reto' : ''}${extrasStr})${retoParticipantes >= 2 ? `%0A📌 *Cada uno de los ${retoParticipantes} integrantes paga $${totalPrice} MXN*` : ''};`
+            }
+            const footer = `%0A%0A📝 *Nota:* Estoy de acuerdo en realizar el pago al momento de tener todo mi material.`;
+            const motivation = `%0A%0A✨ *¡Bienvenido a tu mejor Versión!*`;
+            const refText = affiliateCode ? `%0A%0A(Asesor: ${affiliateCode})` : '';
+            
+            const fullText = `${header}${totalText}${detailsText}${footer}${motivation}${refText}`;
+            const waLink = `https://wa.me/${phone}?text=${fullText}`;
+
+            window.open(waLink, '_blank');
+            closeModal();
+            showSuccess(formData.name);
+            
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fab fa-whatsapp text-2xl"></i><span>Finalizar Pedido en WhatsApp</span>';
+        }
+
+        function showSuccess(name) {
+            const overlay = document.getElementById('success-overlay');
+            document.getElementById('success-name').textContent = name;
+            overlay.classList.remove('hidden');
+            
+            const end = Date.now() + 2.5 * 1000;
+            const colors = ['#FFD700', '#ffffff', '#FFD700'];
+            (function frame() {
+                confetti({ particleCount: 3, angle: 60, spread: 55, origin: { x: 0 }, colors: colors });
+                confetti({ particleCount: 3, angle: 120, spread: 55, origin: { x: 1 }, colors: colors });
+                if (Date.now() < end) requestAnimationFrame(frame);
+            }());
+        }
+    </script>
+</body>
+</html>
